@@ -57,7 +57,7 @@
         <ul class="list">
           {% for c in communications %}
             <li>
-              <div><strong>{{ c.subject or (c.channel | channel_label) }}</strong>
+              <div><a class="row-link" href="{{ url_for('companies.edit_communication', communication_id=c.communication_id) }}">{{ c.subject or (c.channel | channel_label) }}</a>
                 <span class="muted">{{ c.channel | channel_label }} · {{ c.direction | direction_label }}</span></div>
               <time>{{ c.occurred_at | datetime }}</time>
             </li>

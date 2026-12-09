@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% set back_url = url_for('companies.detail', company_id=company.company_id, _anchor='communication') %}
+{% block title %}{{ _("Eintrag bearbeiten") }}{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <div>
+    <a class="back" href="{{ back_url }}">← {{ company.name }}</a>
+    <h1>{{ _("Eintrag bearbeiten") }}</h1>
+  </div>
+</header>
+
+<form class="panel form" method="post">
+  {% include "companies/_communication_fields.html" %}
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">{{ _("Speichern") }}</button>
+    <a class="btn btn-ghost" href="{{ back_url }}">{{ _("Abbrechen") }}</a>
+  </div>
+</form>
+{% endblock %}

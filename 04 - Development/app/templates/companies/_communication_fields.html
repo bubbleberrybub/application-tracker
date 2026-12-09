@@ -1,0 +1,52 @@
+{# Fields of a communication entry. Used by the "add" form on the company page
+   and by the edit page, so both always have the same fields.
+   IDs are compared as text: after an error the form sends them back as text. #}
+{% set f = form or {} %}
+<div class="form-grid">
+  <label class="field">
+    <span>{{ _("Kanal") }}</span>
+    <select class="input" name="channel">
+      {% for code, label in CHANNEL_LABELS.items() %}
+        <option value="{{ code }}" {% if f.channel == code %}selected{% endif %}>{{ _(label) }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label class="field">
+    <span>{{ _("Richtung") }}</span>
+    <select class="input" name="direction">
+      {% for code, label in DIRECTION_LABELS.items() %}
+        <option value="{{ code }}" {% if f.direction == code %}selected{% endif %}>{{ _(label) }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label class="field">
+    <span>{{ _("Datum und Uhrzeit") }}</span>
+    <input class="input" type="datetime-local" name="occurred_at" value="{{ f.occurred_at }}" required>
+  </label>
+  <label class="field">
+    <span>{{ _("singular|Ansprechpartner") }}</span>
+    <select class="input" name="contact_id">
+      <option value="">—</option>
+      {% for p in contacts %}
+        <option value="{{ p.contact_id }}" {% if f.contact_id | string == p.contact_id | string %}selected{% endif %}>{{ p.first_name or "" }} {{ p.last_name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label class="field span-2">
+    <span>{{ _("Bewerbung") }}</span>
+    <select class="input" name="application_id">
+      <option value="">{{ _("— allgemein, keine bestimmte Bewerbung —") }}</option>
+      {% for a in applications %}
+        <option value="{{ a.application_id }}" {% if f.application_id | string == a.application_id | string %}selected{% endif %}>{{ a.position_title }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label class="field span-2">
+    <span>{{ _("Betreff") }}</span>
+    <input class="input" name="subject" value="{{ f.subject }}" placeholder="{{ _('z. B. Bewerbungsunterlagen gesendet') }}">
+  </label>
+  <label class="field span-2">
+    <span>{{ _("Inhalt / Zusammenfassung") }}</span>
+    <textarea class="input" name="content" rows="{{ 6 if f.content else 3 }}">{{ f.content }}</textarea>
+  </label>
+</div>

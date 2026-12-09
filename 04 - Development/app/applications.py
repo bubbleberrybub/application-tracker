@@ -271,7 +271,7 @@ def detail(application_id):
     ).fetchall()
     communications = db.execute(
         """
-        SELECT channel, direction, subject, occurred_at
+        SELECT communication_id, channel, direction, subject, occurred_at
         FROM communications
         WHERE application_id = ?
         ORDER BY occurred_at DESC

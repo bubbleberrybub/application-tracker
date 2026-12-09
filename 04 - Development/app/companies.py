@@ -345,37 +345,73 @@ def delete_contact(contact_id):
 # Communication history
 # ---------------------------------------------------------------------------
 
-@bp.route("/<int:company_id>/communications", methods=("POST",))
-def add_communication(company_id):
-    get_company(company_id)
-    f = request.form
-    channel = f.get("channel", "")
-    direction = f.get("direction", "")
-    subject = f.get("subject", "").strip()
-    content = f.get("content", "").strip()
-    application_id = f.get("application_id") or None
-    contact_id = f.get("contact_id") or None
+COMMUNICATION_FIELDS = ("channel", "direction", "occurred_at", "contact_id",
+                        "application_id", "subject", "content")
+
+
+def read_communication_form(company_id):
+    """Read and check the communication form. Returns (form, errors, values).
+
+    form: the raw text, to show the form again after an error.
+    values: ready for the database (empty fields as NULL).
+    Used by "add" and "edit", so both follow the same rules.
+    """
+    form = {key: request.form.get(key, "").strip() for key in COMMUNICATION_FIELDS}
     errors = []
 
-    if channel not in CHANNEL_LABELS:
+    if form["channel"] not in CHANNEL_LABELS:
         errors.append(_("Bitte wähle einen gültigen Kanal."))
-    if direction not in DIRECTION_LABELS:
+    if form["direction"] not in DIRECTION_LABELS:
         errors.append(_("Bitte wähle eine Richtung."))
-    if not subject and not content:
+    if not form["subject"] and not form["content"]:
         errors.append(_("Bitte gib einen Betreff oder einen Inhalt an."))
+    occurred_at = None
     try:
-        occurred_at = parse_datetime_local(f.get("occurred_at", ""))
+        occurred_at = parse_datetime_local(form["occurred_at"])
     except ValueError:
         errors.append(_("Bitte gib Datum und Uhrzeit an."))
 
     # The database cannot check that the application and the contact belong
     # to the SAME company, so the code does it.
-    if application_id and not belongs_to_company(
-            "applications", "application_id", application_id, company_id):
+    if form["application_id"] and not belongs_to_company(
+            "applications", "application_id", form["application_id"], company_id):
         errors.append(_("Diese Bewerbung gehört nicht zu diesem Unternehmen."))
-    if contact_id and not belongs_to_company(
-            "contacts", "contact_id", contact_id, company_id):
+    if form["contact_id"] and not belongs_to_company(
+            "contacts", "contact_id", form["contact_id"], company_id):
         errors.append(_("Dieser Ansprechpartner gehört nicht zu diesem Unternehmen."))
+
+    values = (
+        _or_none(form["application_id"]), _or_none(form["contact_id"]),
+        form["channel"], form["direction"],
+        _or_none(form["subject"]), _or_none(form["content"]), occurred_at,
+    )
+    return form, errors, values
+
+
+def company_people_and_applications(company_id):
+    """Contacts and applications of a company, for the select lists."""
+    db = get_db()
+    contacts = db.execute(
+        """
+        SELECT contact_id, first_name, last_name FROM contacts WHERE company_id = ?
+        ORDER BY last_name COLLATE NOCASE, first_name COLLATE NOCASE
+        """,
+        (company_id,),
+    ).fetchall()
+    applications = db.execute(
+        """
+        SELECT application_id, position_title FROM applications WHERE company_id = ?
+        ORDER BY updated_at DESC
+        """,
+        (company_id,),
+    ).fetchall()
+    return contacts, applications
+
+
+@bp.route("/<int:company_id>/communications", methods=("POST",))
+def add_communication(company_id):
+    get_company(company_id)
+    form, errors, values = read_communication_form(company_id)
 
     if errors:
         for e in errors:
@@ -389,12 +425,47 @@ def add_communication(company_id):
                  subject, content, occurred_at)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """,
-            (company_id, application_id, contact_id, channel, direction,
-             _or_none(subject), _or_none(content), occurred_at),
+            (company_id, *values),
         )
         db.commit()
         flash(_("Eintrag gespeichert."), "success")
     return redirect(detail_url(company_id, "communication"))
+
+
+@bp.route("/communications/<int:communication_id>/edit", methods=("GET", "POST"))
+def edit_communication(communication_id):
+    db = get_db()
+    entry = db.execute("SELECT * FROM communications WHERE communication_id = ?",
+                       (communication_id,)).fetchone()
+    if entry is None:
+        abort(404)
+    company = get_company(entry["company_id"])
+
+    if request.method == "POST":
+        form, errors, values = read_communication_form(company["company_id"])
+        if not errors:
+            db.execute(
+                """
+                UPDATE communications
+                SET application_id = ?, contact_id = ?, channel = ?, direction = ?,
+                    subject = ?, content = ?, occurred_at = ?
+                WHERE communication_id = ?
+                """,
+                (*values, communication_id),
+            )
+            db.commit()
+            flash(_("Eintrag gespeichert."), "success")
+            return redirect(detail_url(company["company_id"], "communication"))
+        for e in errors:
+            flash(e, "error")
+    else:
+        form = {key: entry[key] or "" for key in COMMUNICATION_FIELDS}
+        # '2026-12-03 14:20:00' -> '2026-12-03T14:20' for <input type=datetime-local>
+        form["occurred_at"] = entry["occurred_at"][:16].replace(" ", "T")
+
+    contacts, applications = company_people_and_applications(company["company_id"])
+    return render_template("companies/communication_form.html", company=company,
+                           form=form, contacts=contacts, applications=applications)
 
 
 @bp.route("/communications/<int:communication_id>/delete", methods=("POST",))

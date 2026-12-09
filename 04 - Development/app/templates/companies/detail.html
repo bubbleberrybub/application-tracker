@@ -56,46 +56,8 @@
       <details class="add-form">
         <summary>+ {{ _("Neuer Eintrag") }}</summary>
         <form class="form" method="post" action="{{ url_for('companies.add_communication', company_id=company.company_id) }}">
-          <div class="form-grid">
-            <label class="field">
-              <span>{{ _("Kanal") }}</span>
-              <select class="input" name="channel">
-                {% for code, label in CHANNEL_LABELS.items() %}<option value="{{ code }}">{{ _(label) }}</option>{% endfor %}
-              </select>
-            </label>
-            <label class="field">
-              <span>{{ _("Richtung") }}</span>
-              <select class="input" name="direction">
-                {% for code, label in DIRECTION_LABELS.items() %}<option value="{{ code }}">{{ _(label) }}</option>{% endfor %}
-              </select>
-            </label>
-            <label class="field">
-              <span>{{ _("Datum und Uhrzeit") }}</span>
-              <input class="input" type="datetime-local" name="occurred_at" value="{{ now }}" required>
-            </label>
-            <label class="field">
-              <span>{{ _("singular|Ansprechpartner") }}</span>
-              <select class="input" name="contact_id">
-                <option value="">—</option>
-                {% for p in contacts %}<option value="{{ p.contact_id }}">{{ p.first_name or "" }} {{ p.last_name }}</option>{% endfor %}
-              </select>
-            </label>
-            <label class="field span-2">
-              <span>{{ _("Bewerbung") }}</span>
-              <select class="input" name="application_id">
-                <option value="">{{ _("— allgemein, keine bestimmte Bewerbung —") }}</option>
-                {% for a in applications %}<option value="{{ a.application_id }}">{{ a.position_title }}</option>{% endfor %}
-              </select>
-            </label>
-            <label class="field span-2">
-              <span>{{ _("Betreff") }}</span>
-              <input class="input" name="subject" placeholder="{{ _('z. B. Bewerbungsunterlagen gesendet') }}">
-            </label>
-            <label class="field span-2">
-              <span>{{ _("Inhalt / Zusammenfassung") }}</span>
-              <textarea class="input" name="content" rows="3"></textarea>
-            </label>
-          </div>
+          {# New entry: only the date is filled in (now). #}
+          {% with form = {"occurred_at": now} %}{% include "companies/_communication_fields.html" %}{% endwith %}
           <div class="form-actions">
             <button class="btn btn-primary" type="submit">{{ _("Eintrag speichern") }}</button>
           </div>
@@ -119,10 +81,13 @@
                 </div>
                 {% if m.content %}<p class="notes">{{ m.content }}</p>{% endif %}
               </div>
-              <form method="post" action="{{ url_for('companies.delete_communication', communication_id=m.communication_id) }}"
-                    onsubmit='return confirm({{ _("Eintrag löschen?") | tojson }});'>
-                <button class="icon-btn" type="submit" title="{{ _('Löschen') }}">✕</button>
-              </form>
+              <span class="person-actions">
+                <a class="icon-btn" href="{{ url_for('companies.edit_communication', communication_id=m.communication_id) }}" title="{{ _('Bearbeiten') }}">✎</a>
+                <form method="post" action="{{ url_for('companies.delete_communication', communication_id=m.communication_id) }}"
+                      onsubmit='return confirm({{ _("Eintrag löschen?") | tojson }});'>
+                  <button class="icon-btn" type="submit" title="{{ _('Löschen') }}">✕</button>
+                </form>
+              </span>
             </li>
           {% endfor %}
         </ol>
