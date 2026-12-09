@@ -24,8 +24,9 @@ SORT_OPTIONS = {
 }
 
 # Form fields of an application.
-FIELDS = ("position_title", "company_name", "application_type", "status",
-          "applied_date", "start_date", "location", "source", "job_url", "notes")
+FIELDS = ("position_title", "company_name", "contact_id", "application_type",
+          "status", "applied_date", "start_date", "location", "source",
+          "job_url", "notes")
 
 
 # ---------------------------------------------------------------------------
@@ -36,9 +37,13 @@ def get_application(application_id):
     """Load one application with its company name, or show 404."""
     row = get_db().execute(
         """
-        SELECT a.*, c.name AS company_name
+        SELECT a.*, c.name AS company_name,
+               TRIM(COALESCE(ct.first_name, '') || ' ' || ct.last_name) AS contact_name,
+               ct.position AS contact_position, ct.email AS contact_email,
+               ct.phone AS contact_phone
         FROM applications a
         JOIN companies c ON c.company_id = a.company_id
+        LEFT JOIN contacts ct ON ct.contact_id = a.contact_id
         WHERE a.application_id = ?
         """,
         (application_id,),
@@ -55,6 +60,7 @@ def read_form():
 
     if not form["position_title"]:
         errors.append(_("Bitte gib eine Position an."))
+    check_contact(form, errors)
     if not form["company_name"]:
         errors.append(_("Bitte gib ein Unternehmen an."))
     if form["application_type"] not in APPLICATION_TYPE_LABELS:
@@ -76,6 +82,49 @@ def read_form():
         form["applied_date"] = date.today().isoformat()
 
     return form, errors
+
+
+def check_contact(form, errors):
+    """The contact person must work at the company of the application.
+
+    The company is typed as a name, so the check compares names in the
+    same way find_or_create_company() finds the company (ignoring case).
+    No company typed yet? Then it is taken from the contact.
+    """
+    try:
+        form["contact_id"] = int(form["contact_id"]) if form["contact_id"] else None
+    except ValueError:
+        form["contact_id"] = None
+    if form["contact_id"] is None:
+        return
+    row = get_db().execute(
+        """
+        SELECT c.name, c.name = ? COLLATE NOCASE AS same_company
+        FROM contacts ct
+        JOIN companies c ON c.company_id = ct.company_id
+        WHERE ct.contact_id = ?
+        """,
+        (form["company_name"], form["contact_id"]),
+    ).fetchone()
+    if row is None:
+        errors.append(_("Der Ansprechpartner wurde nicht gefunden."))
+    elif not form["company_name"]:
+        form["company_name"] = row["name"]
+    elif not row["same_company"]:
+        errors.append(_("Der Ansprechpartner gehört nicht zum gewählten Unternehmen."))
+
+
+def contact_choices():
+    """All contacts with their company, for the select list in the form."""
+    return get_db().execute(
+        """
+        SELECT ct.contact_id, c.name AS company_name, ct.position,
+               TRIM(COALESCE(ct.first_name, '') || ' ' || ct.last_name) AS name
+        FROM contacts ct
+        JOIN companies c ON c.company_id = ct.company_id
+        ORDER BY c.name COLLATE NOCASE, ct.last_name COLLATE NOCASE
+        """
+    ).fetchall()
 
 
 def find_or_create_company(name):
@@ -180,11 +229,11 @@ def new():
             application_id = db.execute(
                 """
                 INSERT INTO applications
-                    (company_id, position_title, application_type, status,
+                    (company_id, contact_id, position_title, application_type, status,
                      applied_date, start_date, location, source, job_url, notes)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
-                (company_id, form["position_title"], form["application_type"],
+                (company_id, form["contact_id"], form["position_title"], form["application_type"],
                  form["status"], _or_none(form["applied_date"]),
                  _or_none(form["start_date"]), _or_none(form["location"]),
                  _or_none(form["source"]), _or_none(form["job_url"]),
@@ -203,7 +252,8 @@ def new():
         form["company_name"] = request.args.get("company", "").strip()
 
     return render_template("applications/form.html", form=form,
-                           companies=company_names(), application=None)
+                           companies=company_names(), contacts=contact_choices(),
+                           application=None)
 
 
 @bp.route("/<int:application_id>")
@@ -256,14 +306,15 @@ def edit(application_id):
             db.execute(
                 """
                 UPDATE applications
-                SET company_id = ?, position_title = ?, application_type = ?,
+                SET company_id = ?, contact_id = ?, position_title = ?, application_type = ?,
                     status = ?, applied_date = ?, start_date = ?, location = ?,
                     source = ?, job_url = ?, notes = ?,
                     updated_at = datetime('now', 'localtime')
                 WHERE application_id = ?
                 """,
-                (company_id, form["position_title"], form["application_type"],
-                 form["status"], _or_none(form["applied_date"]),
+                (company_id, form["contact_id"], form["position_title"],
+                 form["application_type"], form["status"],
+                 _or_none(form["applied_date"]),
                  _or_none(form["start_date"]), _or_none(form["location"]),
                  _or_none(form["source"]), _or_none(form["job_url"]),
                  _or_none(form["notes"]), application_id),
@@ -278,7 +329,8 @@ def edit(application_id):
         form = {key: application[key] or "" for key in FIELDS}
 
     return render_template("applications/form.html", form=form,
-                           companies=company_names(), application=application)
+                           companies=company_names(), contacts=contact_choices(),
+                           application=application)
 
 
 @bp.route("/<int:application_id>/status", methods=("POST",))

@@ -30,6 +30,22 @@
       <small class="muted">{{ _("Neuer Name = neues Unternehmen wird angelegt.") }}</small>
     </label>
 
+    <label class="field span-2">
+      <span>{{ _("singular|Ansprechpartner") }}</span>
+      {# data-company: the script below shows only contacts of the typed company. #}
+      <select class="input" name="contact_id">
+        <option value="">—</option>
+        {% for p in contacts %}
+          <option value="{{ p.contact_id }}" data-company="{{ p.company_name | lower }}"
+                  data-company-name="{{ p.company_name }}"
+                  {% if form.contact_id == p.contact_id %}selected{% endif %}>
+            {{ p.name }}{% if p.position %}, {{ p.position }}{% endif %} ({{ p.company_name }})
+          </option>
+        {% endfor %}
+      </select>
+      <small class="muted">{{ _("Neue Ansprechpartner legst du auf der Unternehmensseite an.") }}</small>
+    </label>
+
     <label class="field">
       <span>{{ _("Art") }}</span>
       <select class="input" name="application_type">
@@ -84,4 +100,33 @@
     <a class="btn btn-ghost" href="{{ url_for('applications.detail', application_id=application.application_id) if is_edit else url_for('applications.index') }}">{{ _("Abbrechen") }}</a>
   </div>
 </form>
+
+<script>
+  // Works without JavaScript too: the server checks that the contact
+  // belongs to the company.
+  const companyInput = document.querySelector('[name="company_name"]');
+  const contactSelect = document.querySelector('[name="contact_id"]');
+
+  // 1. Only show contacts of the typed company (all, if none is typed).
+  function filterContacts() {
+    const name = companyInput.value.trim().toLowerCase();
+    for (const option of contactSelect.options) {
+      if (!option.value) continue;                       // the "—" option
+      const fits = !name || option.dataset.company === name;
+      option.hidden = !fits;
+      if (!fits && option.selected) contactSelect.value = "";
+    }
+  }
+  companyInput.addEventListener("input", filterContacts);
+  filterContacts();
+
+  // 2. Contact chosen first? Fill in its company.
+  contactSelect.addEventListener("change", () => {
+    const option = contactSelect.selectedOptions[0];
+    if (option.value && !companyInput.value.trim()) {
+      companyInput.value = option.dataset.companyName;
+      filterContacts();
+    }
+  });
+</script>
 {% endblock %}

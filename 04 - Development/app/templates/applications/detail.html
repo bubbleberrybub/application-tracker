@@ -25,6 +25,15 @@
       <h2>{{ _("Details") }}</h2>
       <dl class="info-grid">
         <dt>{{ _("singular|Unternehmen") }}</dt><dd><a class="link" href="{{ url_for('companies.detail', company_id=a.company_id) }}">{{ a.company_name }}</a></dd>
+        <dt>{{ _("singular|Ansprechpartner") }}</dt>
+        <dd>
+          {% if a.contact_id %}
+            <a class="link" href="{{ url_for('companies.detail', company_id=a.company_id, _anchor='contacts') }}">{{ a.contact_name }}</a>
+            {% if a.contact_position %}<span class="muted">· {{ a.contact_position }}</span>{% endif %}
+            {% if a.contact_email %}<br><a class="link" href="mailto:{{ a.contact_email }}">{{ a.contact_email }}</a>{% endif %}
+            {% if a.contact_phone %}<br><a class="link" href="tel:{{ a.contact_phone }}">{{ a.contact_phone }}</a>{% endif %}
+          {% else %}—{% endif %}
+        </dd>
         <dt>{{ _("Art") }}</dt><dd>{{ a.application_type | type_label }}</dd>
         <dt>{{ _("Beworben am") }}</dt><dd>{{ a.applied_date | date or "—" }}</dd>
         <dt>{{ _("Startdatum") }}</dt><dd>{{ a.start_date | date or "—" }}</dd>
