@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{% endblock %} · Application Tracker</title>
+  <link rel="icon" type="image/webp" href="{{ url_for('static', filename='img/logo-icon.webp') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
@@ -40,8 +41,8 @@
   <div class="layout">
     <aside class="sidebar">
       <a class="brand" href="{{ url_for('main.dashboard') }}">
-        <span class="brand-mark">AT</span>
-        <span class="brand-name">Application<br>Tracker</span>
+        <img class="brand-logo" src="{{ url_for('static', filename='img/logo-wide.webp') }}"
+             alt="Application Tracker" width="1774" height="887">
       </a>
       <nav>
         {% for endpoint, icon_name, label in nav %}

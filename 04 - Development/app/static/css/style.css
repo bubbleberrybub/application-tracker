@@ -85,25 +85,30 @@ h2 { font-size: 1.05rem; margin-bottom: 1rem; }
   height: 100vh;
 }
 
+/* The logo picture has a lot of empty purple space around it.
+   The frame shows only the middle part: the image is drawn wider than
+   the frame and centred, overflow: hidden cuts off the edges. */
 .brand {
-  display: flex;
-  align-items: center;
-  gap: .75rem;
-  padding: 0 .5rem 1.75rem;
-}
-
-.brand-mark {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
+  display: block;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1500 / 380;
+  margin-bottom: 1.75rem;
   border-radius: 12px;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  font-weight: 700;
-  color: #fff;
+  background: #20023d;  /* same purple as the logo background */
+  transition: box-shadow .15s;
 }
+.brand:hover { box-shadow: 0 0 0 2px var(--accent); }
 
-.brand-name { font-weight: 600; line-height: 1.2; }
+.brand-logo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 118%;
+  height: auto;
+  max-width: none;
+  transform: translate(-50%, -50%);
+}
 
 .nav-link {
   display: flex;
@@ -723,7 +728,7 @@ textarea.input { resize: vertical; }
     border-bottom: 1px solid var(--border);
     padding: 1rem;
   }
-  .brand { padding-bottom: 1rem; }
+  .brand { max-width: 220px; margin-bottom: 1rem; }
   .sidebar nav { display: flex; gap: .25rem; overflow-x: auto; }
   .nav-link { margin: 0; white-space: nowrap; }
   .content { padding: 1.5rem 1rem; }
