@@ -250,6 +250,21 @@ def new():
         form.update(application_type="job", status="draft")
         # From the company page: /applications/new?company=Bosch
         form["company_name"] = request.args.get("company", "").strip()
+        # From a contact person: /applications/new?contact=3
+        # The company is taken from the database, not from the URL,
+        # so contact and company always belong together.
+        contact = get_db().execute(
+            """
+            SELECT ct.contact_id, c.name
+            FROM contacts ct
+            JOIN companies c ON c.company_id = ct.company_id
+            WHERE ct.contact_id = ?
+            """,
+            (request.args.get("contact", type=int),),
+        ).fetchone()
+        if contact:
+            form["contact_id"] = contact["contact_id"]
+            form["company_name"] = contact["name"]
 
     return render_template("applications/form.html", form=form,
                            companies=company_names(), contacts=contact_choices(),
