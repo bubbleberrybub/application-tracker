@@ -1,24 +1,24 @@
 {% extends "base.html" %}
-{% block title %}Kalender{% endblock %}
+{% block title %}{{ _("Kalender") }}{% endblock %}
 
 {% block content %}
 <header class="page-header">
   <div>
-    <h1>Kalender</h1>
-    <p class="muted">Vorstellungsgespräche, Telefonate, Fristen</p>
+    <h1>{{ _("Kalender") }}</h1>
+    <p class="muted">{{ _("Vorstellungsgespräche, Telefonate, Fristen") }}</p>
   </div>
   <div class="actions">
-    <a class="btn btn-primary" href="{{ url_for('calendar.new') }}">+ Neuer Termin</a>
+    <a class="btn btn-primary" href="{{ url_for('calendar.new') }}">+ {{ _("Neuer Termin") }}</a>
   </div>
 </header>
 
 <div class="cal-layout">
   <section>
     <div class="cal-toolbar">
-      <a class="btn" href="{{ prev_url }}" title="Vorheriger Monat">←</a>
+      <a class="btn" href="{{ prev_url }}" title="{{ _('Vorheriger Monat') }}">←</a>
       <h2 class="cal-title">{{ month_title }}</h2>
-      <a class="btn" href="{{ next_url }}" title="Nächster Monat">→</a>
-      <a class="btn btn-ghost" href="{{ today_url }}">Heute</a>
+      <a class="btn" href="{{ next_url }}" title="{{ _('Nächster Monat') }}">→</a>
+      <a class="btn btn-ghost" href="{{ today_url }}">{{ _("Heute") }}</a>
     </div>
 
     <div class="cal-grid">
@@ -31,7 +31,7 @@
           <div class="cal-day{% if day.month != first.month %} other-month{% endif %}{% if day == today %} today{% endif %}">
             <div class="cal-day-head">
               <span class="cal-num">{{ day.day }}</span>
-              <a class="cal-add" href="{{ url_for('calendar.new', date=key) }}" title="Termin am {{ day.strftime('%d.%m.') }} anlegen">+</a>
+              <a class="cal-add" href="{{ url_for('calendar.new', date=key) }}" title="{{ _('Termin am %(date)s anlegen', date=key | date) }}">+</a>
             </div>
             {% for e in day_events[:max_per_day] %}
               <a class="ev ev-{{ e.event_type }}" href="{{ url_for('calendar.detail', event_id=e.event_id) }}"
@@ -41,7 +41,7 @@
               </a>
             {% endfor %}
             {% if day_events | length > max_per_day %}
-              <span class="ev-more">+{{ day_events | length - max_per_day }} weitere</span>
+              <span class="ev-more">{{ _("+%(count)s weitere", count=day_events | length - max_per_day) }}</span>
             {% endif %}
           </div>
         {% endfor %}
@@ -50,7 +50,7 @@
   </section>
 
   <aside class="panel">
-    <h2>Anstehend</h2>
+    <h2>{{ _("Anstehend") }}</h2>
     {% if upcoming %}
       <ul class="list">
         {% for e in upcoming %}
@@ -64,7 +64,7 @@
         {% endfor %}
       </ul>
     {% else %}
-      <p class="empty">Keine anstehenden Termine.</p>
+      <p class="empty">{{ _("Keine anstehenden Termine.") }}</p>
     {% endif %}
   </aside>
 </div>

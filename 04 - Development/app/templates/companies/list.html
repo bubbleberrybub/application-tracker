@@ -1,27 +1,27 @@
 {% extends "base.html" %}
-{% block title %}Unternehmen{% endblock %}
+{% block title %}{{ _("Unternehmen") }}{% endblock %}
 
 {% block content %}
 <header class="page-header">
   <div>
-    <h1>Unternehmen</h1>
-    <p class="muted">{{ total }} Unternehmen</p>
+    <h1>{{ _("Unternehmen") }}</h1>
+    <p class="muted">{{ _("Unternehmen gesamt: %(total)s", total=total) }}</p>
   </div>
   <div class="actions">
-    <a class="btn btn-primary" href="{{ url_for('companies.new') }}">+ Neues Unternehmen</a>
+    <a class="btn btn-primary" href="{{ url_for('companies.new') }}">+ {{ _("Neues Unternehmen") }}</a>
   </div>
 </header>
 
 <form class="toolbar" method="get">
   <input class="input search" type="search" name="q" value="{{ q }}"
-         placeholder="Suche nach Name, Ort, Branche …">
+         placeholder="{{ _('Suche nach Name, Ort, Branche …') }}">
   <select class="input" name="sort" onchange="this.form.submit()">
-    {% for code, (label, _) in sort_options.items() %}
-      <option value="{{ code }}" {% if sort == code %}selected{% endif %}>Sortieren: {{ label }}</option>
+    {% for code, (label, _sql) in sort_options.items() %}
+      <option value="{{ code }}" {% if sort == code %}selected{% endif %}>{{ _("Sortieren: %(order)s", order=_(label)) }}</option>
     {% endfor %}
   </select>
-  <button class="btn" type="submit">Suchen</button>
-  {% if q %}<a class="btn btn-ghost" href="{{ url_for('companies.index') }}">Zurücksetzen</a>{% endif %}
+  <button class="btn" type="submit">{{ _("Suchen") }}</button>
+  {% if q %}<a class="btn btn-ghost" href="{{ url_for('companies.index') }}">{{ _("Zurücksetzen") }}</a>{% endif %}
 </form>
 
 {% if companies %}
@@ -29,11 +29,11 @@
     <table class="table">
       <thead>
         <tr>
-          <th>Name</th>
-          <th>Branche</th>
-          <th>Ort</th>
-          <th>Bewerbungen</th>
-          <th>Letzter Kontakt</th>
+          <th>{{ _("Name") }}</th>
+          <th>{{ _("Branche") }}</th>
+          <th>{{ _("Ort") }}</th>
+          <th>{{ _("Bewerbungen") }}</th>
+          <th>{{ _("Letzter Kontakt") }}</th>
         </tr>
       </thead>
       <tbody>
@@ -44,7 +44,7 @@
             <td class="muted">{{ c.city or "—" }}</td>
             <td>
               {{ c.application_count }}
-              {% if c.active_count %}<span class="muted">· {{ c.active_count }} aktiv</span>{% endif %}
+              {% if c.active_count %}<span class="muted">· {{ _("aktiv: %(count)s", count=c.active_count) }}</span>{% endif %}
             </td>
             <td class="muted">{{ c.last_contact | date or "—" }}</td>
           </tr>
@@ -53,11 +53,11 @@
     </table>
   </div>
 {% elif total %}
-  <div class="panel"><p class="empty">Keine Unternehmen gefunden.</p></div>
+  <div class="panel"><p class="empty">{{ _("Keine Unternehmen gefunden.") }}</p></div>
 {% else %}
   <div class="panel empty-state">
-    <p>Noch keine Unternehmen. Sie entstehen auch automatisch, wenn du eine Bewerbung anlegst.</p>
-    <a class="btn btn-primary" href="{{ url_for('companies.new') }}">+ Erstes Unternehmen anlegen</a>
+    <p>{{ _("Noch keine Unternehmen. Sie entstehen auch automatisch, wenn du eine Bewerbung anlegst.") }}</p>
+    <a class="btn btn-primary" href="{{ url_for('companies.new') }}">+ {{ _("Erstes Unternehmen anlegen") }}</a>
   </div>
 {% endif %}
 {% endblock %}

@@ -6,6 +6,7 @@ from flask import (Blueprint, abort, flash, redirect, render_template,
                    request, url_for)
 
 from .db import get_db
+from .i18n import N_, _
 from .labels import ACTIVE_STATUSES, APPLICATION_TYPE_LABELS, STATUS_LABELS
 
 bp = Blueprint("applications", __name__, url_prefix="/applications")
@@ -15,11 +16,11 @@ bp = Blueprint("applications", __name__, url_prefix="/applications")
 _STATUS_ORDER = " ".join(
     f"WHEN '{code}' THEN {i}" for i, code in enumerate(STATUS_LABELS))
 SORT_OPTIONS = {
-    "updated": ("Zuletzt geändert", "a.updated_at DESC, a.application_id DESC"),
-    "applied": ("Bewerbungsdatum", "a.applied_date IS NULL, a.applied_date DESC"),
-    "company": ("Unternehmen A–Z",
+    "updated": (N_("Zuletzt geändert"), "a.updated_at DESC, a.application_id DESC"),
+    "applied": (N_("Bewerbungsdatum"), "a.applied_date IS NULL, a.applied_date DESC"),
+    "company": (N_("Unternehmen A–Z"),
                 "c.name COLLATE NOCASE, a.position_title COLLATE NOCASE"),
-    "status": ("Status", f"CASE a.status {_STATUS_ORDER} END, a.updated_at DESC"),
+    "status": (N_("Status"), f"CASE a.status {_STATUS_ORDER} END, a.updated_at DESC"),
 }
 
 # Form fields of an application.
@@ -53,22 +54,22 @@ def read_form():
     errors = []
 
     if not form["position_title"]:
-        errors.append("Bitte gib eine Position an.")
+        errors.append(_("Bitte gib eine Position an."))
     if not form["company_name"]:
-        errors.append("Bitte gib ein Unternehmen an.")
+        errors.append(_("Bitte gib ein Unternehmen an."))
     if form["application_type"] not in APPLICATION_TYPE_LABELS:
-        errors.append("Bitte wähle eine gültige Art.")
+        errors.append(_("Bitte wähle eine gültige Art."))
     if form["status"] not in STATUS_LABELS:
-        errors.append("Bitte wähle einen gültigen Status.")
-    for key, label in (("applied_date", "Beworben am"),
-                       ("start_date", "Startdatum")):
+        errors.append(_("Bitte wähle einen gültigen Status."))
+    for key, message in (("applied_date", N_("Beworben am: ungültiges Datum.")),
+                         ("start_date", N_("Startdatum: ungültiges Datum."))):
         if form[key]:
             try:
                 date.fromisoformat(form[key])
             except ValueError:
-                errors.append(f"{label}: ungültiges Datum.")
+                errors.append(_(message))
     if form["job_url"] and not form["job_url"].startswith(("http://", "https://")):
-        errors.append("Der Link muss mit http:// oder https:// beginnen.")
+        errors.append(_("Der Link muss mit http:// oder https:// beginnen."))
 
     # Sent today if the user marks it as sent without a date.
     if form["status"] == "submitted" and not form["applied_date"]:
@@ -190,7 +191,7 @@ def new():
                  _or_none(form["notes"])),
             ).lastrowid
             db.commit()
-            flash("Bewerbung gespeichert.", "success")
+            flash(_("Bewerbung gespeichert."), "success")
             return redirect(url_for("applications.detail",
                                     application_id=application_id))
         for e in errors:
@@ -268,7 +269,7 @@ def edit(application_id):
                  _or_none(form["notes"]), application_id),
             )
             db.commit()
-            flash("Änderungen gespeichert.", "success")
+            flash(_("Änderungen gespeichert."), "success")
             return redirect(url_for("applications.detail",
                                     application_id=application_id))
         for e in errors:
@@ -287,9 +288,9 @@ def change_status(application_id):
     note = request.form.get("note", "").strip()
 
     if new_status not in STATUS_LABELS:
-        flash("Bitte wähle einen gültigen Status.", "error")
+        flash(_("Bitte wähle einen gültigen Status."), "error")
     elif new_status == application["status"]:
-        flash("Der Status ist bereits gesetzt.", "error")
+        flash(_("Der Status ist bereits gesetzt."), "error")
     else:
         db = get_db()
         # The trigger in schema.sql writes the change to status_history.
@@ -315,7 +316,8 @@ def change_status(application_id):
                 (note, application_id),
             )
         db.commit()
-        flash(f"Status geändert: {STATUS_LABELS[new_status]}.", "success")
+        flash(_("Status geändert: %(status)s.",
+                status=_(STATUS_LABELS[new_status])), "success")
 
     return redirect(url_for("applications.detail", application_id=application_id))
 
@@ -327,5 +329,6 @@ def delete(application_id):
     db.execute("DELETE FROM applications WHERE application_id = ?",
                (application_id,))
     db.commit()
-    flash(f"Bewerbung „{application['position_title']}“ gelöscht.", "success")
+    flash(_("Bewerbung „%(title)s“ gelöscht.",
+            title=application["position_title"]), "success")
     return redirect(url_for("applications.index"))

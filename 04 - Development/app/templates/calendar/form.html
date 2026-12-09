@@ -1,59 +1,59 @@
 {% extends "base.html" %}
 {% set is_edit = event is not none %}
 {% set back_url = url_for('calendar.detail', event_id=event.event_id) if is_edit else url_for('calendar.index') %}
-{% block title %}{{ "Termin bearbeiten" if is_edit else "Neuer Termin" }}{% endblock %}
+{% block title %}{{ _("Termin bearbeiten") if is_edit else _("Neuer Termin") }}{% endblock %}
 
 {% block content %}
 <header class="page-header">
   <div>
-    <a class="back" href="{{ back_url }}">← {{ "Zurück zum Termin" if is_edit else "Kalender" }}</a>
-    <h1>{{ "Termin bearbeiten" if is_edit else "Neuer Termin" }}</h1>
+    <a class="back" href="{{ back_url }}">← {{ _("Zurück zum Termin") if is_edit else _("Kalender") }}</a>
+    <h1>{{ _("Termin bearbeiten") if is_edit else _("Neuer Termin") }}</h1>
   </div>
 </header>
 
 <form class="panel form" method="post">
   <div class="form-grid">
-    <h2 class="form-section span-2">Termin</h2>
+    <h2 class="form-section span-2">{{ _("Termin") }}</h2>
     <label class="field span-2">
-      <span>Titel *</span>
-      <input class="input" name="title" value="{{ form.title }}" required placeholder="z. B. Vorstellungsgespräch Bosch">
+      <span>{{ _("Titel *") }}</span>
+      <input class="input" name="title" value="{{ form.title }}" required placeholder="{{ _('z. B. Vorstellungsgespräch Bosch') }}">
     </label>
     <label class="field">
-      <span>Art</span>
+      <span>{{ _("Art") }}</span>
       <select class="input" name="event_type">
         {% for code, label in EVENT_TYPE_LABELS.items() %}
-          <option value="{{ code }}" {% if form.event_type == code %}selected{% endif %}>{{ label }}</option>
+          <option value="{{ code }}" {% if form.event_type == code %}selected{% endif %}>{{ _(label) }}</option>
         {% endfor %}
       </select>
     </label>
     <label class="field">
-      <span>Datum *</span>
+      <span>{{ _("Datum *") }}</span>
       <input class="input" type="date" name="date" value="{{ form.date }}" required>
     </label>
     <label class="check span-2">
       <input type="checkbox" name="all_day" value="1" {% if form.all_day %}checked{% endif %}>
-      <span>Ganztägig (z. B. eine Bewerbungsfrist)</span>
+      <span>{{ _("Ganztägig (z. B. eine Bewerbungsfrist)") }}</span>
     </label>
     <label class="field time-field">
-      <span>Beginn</span>
+      <span>{{ _("Beginn") }}</span>
       <input class="input" type="time" name="start_time" value="{{ form.start_time }}">
     </label>
     <label class="field time-field">
-      <span>Ende (optional)</span>
+      <span>{{ _("Ende (optional)") }}</span>
       <input class="input" type="time" name="end_time" value="{{ form.end_time }}">
     </label>
     <label class="field span-2">
-      <span>Ort oder Link</span>
-      <input class="input" name="location" value="{{ form.location }}" placeholder="z. B. Gerlingen, Gebäude 3 oder Teams-Link">
+      <span>{{ _("Ort oder Link") }}</span>
+      <input class="input" name="location" value="{{ form.location }}" placeholder="{{ _('z. B. Gerlingen, Gebäude 3 oder Teams-Link') }}">
     </label>
     <label class="field span-2">
-      <span>Beschreibung</span>
+      <span>{{ _("Beschreibung") }}</span>
       <textarea class="input" name="description" rows="3">{{ form.description }}</textarea>
     </label>
 
-    <h2 class="form-section span-2">Verknüpfung (optional)</h2>
+    <h2 class="form-section span-2">{{ _("Verknüpfung (optional)") }}</h2>
     <label class="field span-2">
-      <span>Unternehmen</span>
+      <span>{{ _("singular|Unternehmen") }}</span>
       <select class="input" name="company_id">
         <option value="">—</option>
         {% for c in companies %}
@@ -62,7 +62,7 @@
       </select>
     </label>
     <label class="field">
-      <span>Bewerbung</span>
+      <span>{{ _("Bewerbung") }}</span>
       <select class="input" name="application_id" data-filter-by-company>
         <option value="">—</option>
         {% for a in applications %}
@@ -72,7 +72,7 @@
       </select>
     </label>
     <label class="field">
-      <span>Ansprechpartner</span>
+      <span>{{ _("singular|Ansprechpartner") }}</span>
       <select class="input" name="contact_id" data-filter-by-company>
         <option value="">—</option>
         {% for p in contacts %}
@@ -82,20 +82,20 @@
       </select>
     </label>
 
-    <h2 class="form-section span-2">Erinnerungen</h2>
+    <h2 class="form-section span-2">{{ _("Erinnerungen") }}</h2>
     <div class="checks span-2">
       {% for minutes, label in reminder_presets.items() %}
         <label class="check">
           <input type="checkbox" name="reminders" value="{{ minutes }}" {% if minutes in form.reminders %}checked{% endif %}>
-          <span>{{ label }}</span>
+          <span>{{ _(label) }}</span>
         </label>
       {% endfor %}
     </div>
   </div>
 
   <div class="form-actions">
-    <button class="btn btn-primary" type="submit">Speichern</button>
-    <a class="btn btn-ghost" href="{{ back_url }}">Abbrechen</a>
+    <button class="btn btn-primary" type="submit">{{ _("Speichern") }}</button>
+    <a class="btn btn-ghost" href="{{ back_url }}">{{ _("Abbrechen") }}</a>
   </div>
 </form>
 

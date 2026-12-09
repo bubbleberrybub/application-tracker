@@ -34,6 +34,9 @@ def create_app(test_config=None):
     from . import db
     db.init_app(app)
 
+    from . import i18n
+    i18n.init_app(app)
+
     from . import labels
     labels.init_app(app)
 

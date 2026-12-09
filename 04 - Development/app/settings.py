@@ -8,32 +8,28 @@ from flask import (Blueprint, current_app, flash, redirect, render_template,
 
 from .db import get_db, get_settings, save_settings
 from .events import REMINDER_PRESETS
+from .i18n import AVAILABLE_LANGUAGES, LANGUAGES, N_, _
 from .labels import DATE_FORMATS, TIME_FORMATS
 
 bp = Blueprint("settings", __name__, url_prefix="/settings")
 
-# Value in the database -> text in the form.
-LANGUAGES = {"de": "Deutsch", "en": "English", "ru": "Русский"}
-# Only German texts exist so far; the others are shown but disabled.
-AVAILABLE_LANGUAGES = ("de",)
+THEMES = {"dark": N_("Dunkel"), "light": N_("Hell")}
 
-THEMES = {"dark": "Dunkel", "light": "Hell"}
-
-TIME_FORMAT_LABELS = {"24h": "24 Stunden (14:30)", "12h": "12 Stunden (2:30 PM)"}
+TIME_FORMAT_LABELS = {"24h": N_("24 Stunden (14:30)"), "12h": N_("12 Stunden (2:30 PM)")}
 
 # 0 = new events get no reminder by default.
-REMINDER_DEFAULTS = {0: "Keine Erinnerung", **REMINDER_PRESETS}
+REMINDER_DEFAULTS = {0: N_("Keine Erinnerung"), **REMINDER_PRESETS}
 
 # Example date for the format list: shows what each option looks like.
 SAMPLE_DATE = date(2026, 12, 31)
 
 # Tables whose row count is shown in the "Daten" section.
 DATA_TABLES = {
-    "applications": "Bewerbungen",
-    "companies": "Unternehmen",
-    "contacts": "Ansprechpartner",
-    "communications": "Kommunikation",
-    "events": "Termine",
+    "applications": N_("Bewerbungen"),
+    "companies": N_("Unternehmen"),
+    "contacts": N_("Ansprechpartner"),
+    "communications": N_("Kommunikation"),
+    "events": N_("Termine"),
 }
 
 
@@ -56,18 +52,18 @@ def read_settings_form():
     }
 
     if values["language"] not in AVAILABLE_LANGUAGES:
-        errors.append("Diese Sprache ist noch nicht verfügbar.")
+        errors.append(_("Diese Sprache ist noch nicht verfügbar."))
     if values["date_format"] not in DATE_FORMATS:
-        errors.append("Ungültiges Datumsformat.")
+        errors.append(_("Ungültiges Datumsformat."))
     if values["time_format"] not in TIME_FORMATS:
-        errors.append("Ungültiges Zeitformat.")
+        errors.append(_("Ungültiges Zeitformat."))
     if values["theme"] not in THEMES:
-        errors.append("Ungültiges Farbschema.")
+        errors.append(_("Ungültiges Farbschema."))
     try:
         if int(values["default_reminder_minutes"]) not in REMINDER_DEFAULTS:
             raise ValueError
     except ValueError:
-        errors.append("Ungültige Standard-Erinnerung.")
+        errors.append(_("Ungültige Standard-Erinnerung."))
 
     return values, errors
 
@@ -82,7 +78,7 @@ def index():
             form = values
         else:
             save_settings(values)
-            flash("Einstellungen gespeichert.", "success")
+            flash(_("Einstellungen gespeichert."), "success")
             # Post/Redirect/Get, like everywhere else in the app.
             return redirect(url_for("settings.index"))
     else:

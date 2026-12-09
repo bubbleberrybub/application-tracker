@@ -1,26 +1,26 @@
 {% extends "base.html" %}
-{% block title %}Bewerbungen{% endblock %}
+{% block title %}{{ _("Bewerbungen") }}{% endblock %}
 
 {% block content %}
 <header class="page-header">
   <div>
-    <h1>Bewerbungen</h1>
-    <p class="muted">{{ total }} insgesamt · {{ active }} aktiv</p>
+    <h1>{{ _("Bewerbungen") }}</h1>
+    <p class="muted">{{ _("Insgesamt: %(total)s · aktiv: %(active)s", total=total, active=active) }}</p>
   </div>
   <div class="actions">
-    <a class="btn btn-primary" href="{{ url_for('applications.new') }}">+ Neue Bewerbung</a>
+    <a class="btn btn-primary" href="{{ url_for('applications.new') }}">+ {{ _("Neue Bewerbung") }}</a>
   </div>
 </header>
 
 {# Status chips: quick filter by status. #}
 <nav class="chips">
   <a class="chip{% if not status %} active{% endif %}" href="{{ filter_url(status='') }}">
-    Alle <span>{{ total }}</span></a>
+    {{ _("Alle") }} <span>{{ total }}</span></a>
   <a class="chip{% if status == 'active' %} active{% endif %}" href="{{ filter_url(status='active') }}">
-    Aktiv <span>{{ active }}</span></a>
+    {{ _("Aktiv") }} <span>{{ active }}</span></a>
   {% for code, label in STATUS_LABELS.items() if counts.get(code) %}
     <a class="chip{% if status == code %} active{% endif %}" href="{{ filter_url(status=code) }}">
-      {{ label }} <span>{{ counts[code] }}</span></a>
+      {{ _(label) }} <span>{{ counts[code] }}</span></a>
   {% endfor %}
 </nav>
 
@@ -28,21 +28,21 @@
 <form class="toolbar" method="get">
   {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
   <input class="input search" type="search" name="q" value="{{ q }}"
-         placeholder="Suche nach Position, Unternehmen, Ort …">
+         placeholder="{{ _('Suche nach Position, Unternehmen, Ort …') }}">
   <select class="input" name="type" onchange="this.form.submit()">
-    <option value="">Alle Arten</option>
+    <option value="">{{ _("Alle Arten") }}</option>
     {% for code, label in APPLICATION_TYPE_LABELS.items() %}
-      <option value="{{ code }}" {% if app_type == code %}selected{% endif %}>{{ label }}</option>
+      <option value="{{ code }}" {% if app_type == code %}selected{% endif %}>{{ _(label) }}</option>
     {% endfor %}
   </select>
   <select class="input" name="sort" onchange="this.form.submit()">
-    {% for code, (label, _) in sort_options.items() %}
-      <option value="{{ code }}" {% if sort == code %}selected{% endif %}>Sortieren: {{ label }}</option>
+    {% for code, (label, _sql) in sort_options.items() %}
+      <option value="{{ code }}" {% if sort == code %}selected{% endif %}>{{ _("Sortieren: %(order)s", order=_(label)) }}</option>
     {% endfor %}
   </select>
-  <button class="btn" type="submit">Suchen</button>
+  <button class="btn" type="submit">{{ _("Suchen") }}</button>
   {% if q or app_type or status %}
-    <a class="btn btn-ghost" href="{{ url_for('applications.index') }}">Zurücksetzen</a>
+    <a class="btn btn-ghost" href="{{ url_for('applications.index') }}">{{ _("Zurücksetzen") }}</a>
   {% endif %}
 </form>
 
@@ -51,12 +51,12 @@
     <table class="table">
       <thead>
         <tr>
-          <th>Position</th>
-          <th>Unternehmen</th>
-          <th>Art</th>
-          <th>Status</th>
-          <th>Beworben am</th>
-          <th>Ort</th>
+          <th>{{ _("Position") }}</th>
+          <th>{{ _("singular|Unternehmen") }}</th>
+          <th>{{ _("Art") }}</th>
+          <th>{{ _("Status") }}</th>
+          <th>{{ _("Beworben am") }}</th>
+          <th>{{ _("Ort") }}</th>
         </tr>
       </thead>
       <tbody>
@@ -74,11 +74,11 @@
     </table>
   </div>
 {% elif total %}
-  <div class="panel"><p class="empty">Keine Bewerbungen gefunden. Ändere die Suche oder die Filter.</p></div>
+  <div class="panel"><p class="empty">{{ _("Keine Bewerbungen gefunden. Ändere die Suche oder die Filter.") }}</p></div>
 {% else %}
   <div class="panel empty-state">
-    <p>Du hast noch keine Bewerbungen.</p>
-    <a class="btn btn-primary" href="{{ url_for('applications.new') }}">+ Erste Bewerbung anlegen</a>
+    <p>{{ _("Du hast noch keine Bewerbungen.") }}</p>
+    <a class="btn btn-primary" href="{{ url_for('applications.new') }}">+ {{ _("Erste Bewerbung anlegen") }}</a>
   </div>
 {% endif %}
 {% endblock %}

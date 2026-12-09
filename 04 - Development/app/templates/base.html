@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-theme="{{ app_settings.theme or 'dark' }}">
+<html lang="{{ current_language() }}" data-theme="{{ app_settings.theme or 'dark' }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -30,11 +30,11 @@
   {%- endmacro %}
 
   {% set nav = [
-    ('main.dashboard', 'dashboard', 'Dashboard'),
-    ('applications.index', 'applications', 'Bewerbungen'),
-    ('companies.index', 'companies', 'Unternehmen'),
-    ('calendar.index', 'calendar', 'Kalender'),
-    ('settings.index', 'settings', 'Einstellungen'),
+    ('main.dashboard', 'dashboard', _('Dashboard')),
+    ('applications.index', 'applications', _('Bewerbungen')),
+    ('companies.index', 'companies', _('Unternehmen')),
+    ('calendar.index', 'calendar', _('Kalender')),
+    ('settings.index', 'settings', _('Einstellungen')),
   ] %}
 
   <div class="layout">
@@ -66,13 +66,13 @@
             <div class="reminder">
               {{ icon('bell') }}
               <div class="reminder-text">
-                <span class="muted">Erinnerung</span>
+                <span class="muted">{{ _("Erinnerung") }}</span>
                 <a class="row-link" href="{{ url_for('calendar.detail', event_id=r.event_id) }}">{{ r.title }}</a>
                 <span class="muted">{{ r.start_at | date if r.all_day else r.start_at | datetime }}</span>
               </div>
               <form method="post" action="{{ url_for('calendar.dismiss_reminder', reminder_id=r.reminder_id) }}">
                 <input type="hidden" name="next" value="{{ request.full_path }}">
-                <button class="btn" type="submit">OK</button>
+                <button class="btn" type="submit">{{ _("OK") }}</button>
               </form>
             </div>
           {% endfor %}

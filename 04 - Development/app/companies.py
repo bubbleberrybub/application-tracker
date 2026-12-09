@@ -6,6 +6,7 @@ from flask import (Blueprint, abort, flash, redirect, render_template,
                    request, url_for)
 
 from .db import get_db
+from .i18n import N_, _
 from .labels import ACTIVE_STATUSES, CHANNEL_LABELS, DIRECTION_LABELS
 
 bp = Blueprint("companies", __name__, url_prefix="/companies")
@@ -16,11 +17,11 @@ CONTACT_FIELDS = ("first_name", "last_name", "position", "email", "phone", "note
 
 # Sort options: URL value -> (label, ORDER BY clause). Fixed SQL only.
 SORT_OPTIONS = {
-    "name": ("Name A–Z", "c.name COLLATE NOCASE"),
-    "recent": ("Zuletzt geändert", "c.updated_at DESC, c.company_id DESC"),
-    "applications": ("Meiste Bewerbungen",
+    "name": (N_("Name A–Z"), "c.name COLLATE NOCASE"),
+    "recent": (N_("Zuletzt geändert"), "c.updated_at DESC, c.company_id DESC"),
+    "applications": (N_("Meiste Bewerbungen"),
                      "application_count DESC, c.name COLLATE NOCASE"),
-    "last_contact": ("Letzter Kontakt", "last_contact IS NULL, last_contact DESC"),
+    "last_contact": (N_("Letzter Kontakt"), "last_contact IS NULL, last_contact DESC"),
 }
 
 
@@ -53,7 +54,7 @@ def check_email(value, errors):
     # A simple check is enough here: the address is only stored, not used
     # to send mail. Exact e-mail validation is surprisingly complicated.
     if value and ("@" not in value or " " in value):
-        errors.append("Bitte gib eine gültige E-Mail-Adresse an.")
+        errors.append(_("Bitte gib eine gültige E-Mail-Adresse an."))
 
 
 def read_company_form(company_id=None):
@@ -62,7 +63,7 @@ def read_company_form(company_id=None):
     errors = []
 
     if not form["name"]:
-        errors.append("Bitte gib einen Namen an.")
+        errors.append(_("Bitte gib einen Namen an."))
     else:
         # No two companies with the same name (ignoring upper/lower case).
         # "company_id IS NOT ?" skips the company that is being edited.
@@ -74,7 +75,7 @@ def read_company_form(company_id=None):
             (form["name"], company_id),
         ).fetchone()
         if duplicate:
-            errors.append("Ein Unternehmen mit diesem Namen gibt es bereits.")
+            errors.append(_("Ein Unternehmen mit diesem Namen gibt es bereits."))
 
     # "bosch.de" -> "https://bosch.de", so the link works.
     if form["website"] and not form["website"].startswith(("http://", "https://")):
@@ -88,7 +89,7 @@ def read_contact_form():
     form = {key: request.form.get(key, "").strip() for key in CONTACT_FIELDS}
     errors = []
     if not form["last_name"]:
-        errors.append("Bitte gib einen Nachnamen an.")
+        errors.append(_("Bitte gib einen Nachnamen an."))
     check_email(form["email"], errors)
     return form, errors
 
@@ -165,13 +166,13 @@ def new():
                 [_or_none(form[k]) for k in COMPANY_FIELDS],
             ).lastrowid
             db.commit()
-            flash("Unternehmen gespeichert.", "success")
+            flash(_("Unternehmen gespeichert."), "success")
             return redirect(detail_url(company_id))
         for e in errors:
             flash(e, "error")
     else:
         form = {key: "" for key in COMPANY_FIELDS}
-        form["country"] = "Deutschland"
+        form["country"] = _("Deutschland")
 
     return render_template("companies/form.html", form=form, company=None)
 
@@ -243,7 +244,7 @@ def edit(company_id):
                 [*(_or_none(form[k]) for k in COMPANY_FIELDS), company_id],
             )
             db.commit()
-            flash("Änderungen gespeichert.", "success")
+            flash(_("Änderungen gespeichert."), "success")
             return redirect(detail_url(company_id))
         for e in errors:
             flash(e, "error")
@@ -262,14 +263,14 @@ def delete(company_id):
     if count:
         # The database would refuse anyway (ON DELETE RESTRICT); here the
         # user gets a clear message instead of an error page.
-        flash(f"„{company['name']}“ hat noch {count} Bewerbung(en). "
-              "Lösche zuerst die Bewerbungen.", "error")
+        flash(_("„%(name)s“ hat noch Bewerbungen (%(count)s). Lösche zuerst die Bewerbungen.",
+                name=company["name"], count=count), "error")
         return redirect(detail_url(company_id))
 
     # Contacts, communications and events are deleted automatically (CASCADE).
     db.execute("DELETE FROM companies WHERE company_id = ?", (company_id,))
     db.commit()
-    flash(f"Unternehmen „{company['name']}“ gelöscht.", "success")
+    flash(_("Unternehmen „%(name)s“ gelöscht.", name=company["name"]), "success")
     return redirect(url_for("companies.index"))
 
 
@@ -294,7 +295,7 @@ def add_contact(company_id):
             [company_id, *(_or_none(form[k]) for k in CONTACT_FIELDS)],
         )
         db.commit()
-        flash("Ansprechpartner hinzugefügt.", "success")
+        flash(_("Ansprechpartner hinzugefügt."), "success")
     return redirect(detail_url(company_id, "contacts"))
 
 
@@ -317,7 +318,7 @@ def edit_contact(contact_id):
                 [*(_or_none(form[k]) for k in CONTACT_FIELDS), contact_id],
             )
             db.commit()
-            flash("Ansprechpartner gespeichert.", "success")
+            flash(_("Ansprechpartner gespeichert."), "success")
             return redirect(detail_url(company["company_id"], "contacts"))
         for e in errors:
             flash(e, "error")
@@ -336,7 +337,7 @@ def delete_contact(contact_id):
     # to this person is cleared (ON DELETE SET NULL).
     db.execute("DELETE FROM contacts WHERE contact_id = ?", (contact_id,))
     db.commit()
-    flash("Ansprechpartner gelöscht.", "success")
+    flash(_("Ansprechpartner gelöscht."), "success")
     return redirect(detail_url(contact["company_id"], "contacts"))
 
 
@@ -357,24 +358,24 @@ def add_communication(company_id):
     errors = []
 
     if channel not in CHANNEL_LABELS:
-        errors.append("Bitte wähle einen gültigen Kanal.")
+        errors.append(_("Bitte wähle einen gültigen Kanal."))
     if direction not in DIRECTION_LABELS:
-        errors.append("Bitte wähle eine Richtung.")
+        errors.append(_("Bitte wähle eine Richtung."))
     if not subject and not content:
-        errors.append("Bitte gib einen Betreff oder einen Inhalt an.")
+        errors.append(_("Bitte gib einen Betreff oder einen Inhalt an."))
     try:
         occurred_at = parse_datetime_local(f.get("occurred_at", ""))
     except ValueError:
-        errors.append("Bitte gib Datum und Uhrzeit an.")
+        errors.append(_("Bitte gib Datum und Uhrzeit an."))
 
     # The database cannot check that the application and the contact belong
     # to the SAME company, so the code does it.
     if application_id and not belongs_to_company(
             "applications", "application_id", application_id, company_id):
-        errors.append("Diese Bewerbung gehört nicht zu diesem Unternehmen.")
+        errors.append(_("Diese Bewerbung gehört nicht zu diesem Unternehmen."))
     if contact_id and not belongs_to_company(
             "contacts", "contact_id", contact_id, company_id):
-        errors.append("Dieser Ansprechpartner gehört nicht zu diesem Unternehmen.")
+        errors.append(_("Dieser Ansprechpartner gehört nicht zu diesem Unternehmen."))
 
     if errors:
         for e in errors:
@@ -392,7 +393,7 @@ def add_communication(company_id):
              _or_none(subject), _or_none(content), occurred_at),
         )
         db.commit()
-        flash("Eintrag gespeichert.", "success")
+        flash(_("Eintrag gespeichert."), "success")
     return redirect(detail_url(company_id, "communication"))
 
 
@@ -406,5 +407,5 @@ def delete_communication(communication_id):
     db.execute("DELETE FROM communications WHERE communication_id = ?",
                (communication_id,))
     db.commit()
-    flash("Eintrag gelöscht.", "success")
+    flash(_("Eintrag gelöscht."), "success")
     return redirect(detail_url(row["company_id"], "communication"))

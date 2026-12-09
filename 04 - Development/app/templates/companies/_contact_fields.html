@@ -3,27 +3,27 @@
 {% set f = form or {} %}
 <div class="form-grid">
   <label class="field">
-    <span>Vorname</span>
+    <span>{{ _("Vorname") }}</span>
     <input class="input" name="first_name" value="{{ f.first_name }}">
   </label>
   <label class="field">
-    <span>Nachname *</span>
+    <span>{{ _("Nachname *") }}</span>
     <input class="input" name="last_name" value="{{ f.last_name }}" required>
   </label>
   <label class="field span-2">
-    <span>Position</span>
-    <input class="input" name="position" value="{{ f.position }}" placeholder="z. B. HR Recruiterin">
+    <span>{{ _("Position") }}</span>
+    <input class="input" name="position" value="{{ f.position }}" placeholder="{{ _('z. B. HR Recruiterin') }}">
   </label>
   <label class="field">
-    <span>E-Mail</span>
+    <span>{{ _("E-Mail") }}</span>
     <input class="input" type="email" name="email" value="{{ f.email }}">
   </label>
   <label class="field">
-    <span>Telefon</span>
+    <span>{{ _("Telefon") }}</span>
     <input class="input" type="tel" name="phone" value="{{ f.phone }}">
   </label>
   <label class="field span-2">
-    <span>Notizen</span>
+    <span>{{ _("Notizen") }}</span>
     <textarea class="input" name="notes" rows="2">{{ f.notes }}</textarea>
   </label>
 </div>

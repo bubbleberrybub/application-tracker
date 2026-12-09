@@ -5,16 +5,16 @@
 {% block content %}
 <header class="page-header">
   <div>
-    <a class="back" href="{{ url_for('applications.index') }}">← Bewerbungen</a>
+    <a class="back" href="{{ url_for('applications.index') }}">← {{ _("Bewerbungen") }}</a>
     <h1>{{ a.position_title }}</h1>
     <p class="muted"><a class="link" href="{{ url_for('companies.detail', company_id=a.company_id) }}">{{ a.company_name }}</a> · {{ a.application_type | type_label }}
       <span class="badge badge-{{ a.status }}">{{ a.status | status_label }}</span></p>
   </div>
   <div class="actions">
-    <a class="btn" href="{{ url_for('applications.edit', application_id=a.application_id) }}">Bearbeiten</a>
+    <a class="btn" href="{{ url_for('applications.edit', application_id=a.application_id) }}">{{ _("Bearbeiten") }}</a>
     <form method="post" action="{{ url_for('applications.delete', application_id=a.application_id) }}"
-          onsubmit="return confirm('Bewerbung wirklich löschen? Der Verlauf wird ebenfalls gelöscht.');">
-      <button class="btn btn-danger" type="submit">Löschen</button>
+          onsubmit='return confirm({{ _("Bewerbung wirklich löschen? Der Verlauf wird ebenfalls gelöscht.") | tojson }});'>
+      <button class="btn btn-danger" type="submit">{{ _("Löschen") }}</button>
     </form>
   </div>
 </header>
@@ -22,28 +22,28 @@
 <div class="detail-layout">
   <div class="detail-main">
     <section class="panel">
-      <h2>Details</h2>
+      <h2>{{ _("Details") }}</h2>
       <dl class="info-grid">
-        <dt>Unternehmen</dt><dd><a class="link" href="{{ url_for('companies.detail', company_id=a.company_id) }}">{{ a.company_name }}</a></dd>
-        <dt>Art</dt><dd>{{ a.application_type | type_label }}</dd>
-        <dt>Beworben am</dt><dd>{{ a.applied_date | date or "—" }}</dd>
-        <dt>Startdatum</dt><dd>{{ a.start_date | date or "—" }}</dd>
-        <dt>Ort</dt><dd>{{ a.location or "—" }}</dd>
-        <dt>Quelle</dt><dd>{{ a.source or "—" }}</dd>
-        <dt>Stellenanzeige</dt>
-        <dd>{% if a.job_url %}<a class="link" href="{{ a.job_url }}" target="_blank" rel="noopener">Öffnen ↗</a>{% else %}—{% endif %}</dd>
-        <dt>Angelegt</dt><dd>{{ a.created_at | datetime }}</dd>
-        <dt>Geändert</dt><dd>{{ a.updated_at | datetime }}</dd>
+        <dt>{{ _("singular|Unternehmen") }}</dt><dd><a class="link" href="{{ url_for('companies.detail', company_id=a.company_id) }}">{{ a.company_name }}</a></dd>
+        <dt>{{ _("Art") }}</dt><dd>{{ a.application_type | type_label }}</dd>
+        <dt>{{ _("Beworben am") }}</dt><dd>{{ a.applied_date | date or "—" }}</dd>
+        <dt>{{ _("Startdatum") }}</dt><dd>{{ a.start_date | date or "—" }}</dd>
+        <dt>{{ _("Ort") }}</dt><dd>{{ a.location or "—" }}</dd>
+        <dt>{{ _("Quelle") }}</dt><dd>{{ a.source or "—" }}</dd>
+        <dt>{{ _("Stellenanzeige") }}</dt>
+        <dd>{% if a.job_url %}<a class="link" href="{{ a.job_url }}" target="_blank" rel="noopener">{{ _("Öffnen") }} ↗</a>{% else %}—{% endif %}</dd>
+        <dt>{{ _("Angelegt") }}</dt><dd>{{ a.created_at | datetime }}</dd>
+        <dt>{{ _("Geändert") }}</dt><dd>{{ a.updated_at | datetime }}</dd>
       </dl>
     </section>
 
     <section class="panel">
-      <h2>Notizen</h2>
-      {% if a.notes %}<p class="notes">{{ a.notes }}</p>{% else %}<p class="empty">Keine Notizen.</p>{% endif %}
+      <h2>{{ _("Notizen") }}</h2>
+      {% if a.notes %}<p class="notes">{{ a.notes }}</p>{% else %}<p class="empty">{{ _("Keine Notizen.") }}</p>{% endif %}
     </section>
 
     <section class="panel">
-      <h2>Kommunikation</h2>
+      <h2>{{ _("Kommunikation") }}</h2>
       {% if communications %}
         <ul class="list">
           {% for c in communications %}
@@ -55,15 +55,15 @@
           {% endfor %}
         </ul>
       {% else %}
-        <p class="empty">Noch keine Kommunikation erfasst.
-          <a class="link" href="{{ url_for('companies.detail', company_id=a.company_id, _anchor='communication') }}">Auf der Unternehmensseite eintragen</a></p>
+        <p class="empty">{{ _("Noch keine Kommunikation erfasst.") }}
+          <a class="link" href="{{ url_for('companies.detail', company_id=a.company_id, _anchor='communication') }}">{{ _("Auf der Unternehmensseite eintragen") }}</a></p>
       {% endif %}
     </section>
 
     <section class="panel">
       <div class="panel-header">
-        <h2>Termine</h2>
-        <a class="link" href="{{ url_for('calendar.new', application_id=a.application_id) }}">+ Termin</a>
+        <h2>{{ _("Termine") }}</h2>
+        <a class="link" href="{{ url_for('calendar.new', application_id=a.application_id) }}">+ {{ _("Termin") }}</a>
       </div>
       {% if events %}
         <ul class="list">
@@ -75,27 +75,27 @@
           {% endfor %}
         </ul>
       {% else %}
-        <p class="empty">Keine Termine.</p>
+        <p class="empty">{{ _("Keine Termine.") }}</p>
       {% endif %}
     </section>
   </div>
 
   <aside class="detail-side">
     <section class="panel">
-      <h2>Status ändern</h2>
+      <h2>{{ _("Status ändern") }}</h2>
       <form class="form" method="post" action="{{ url_for('applications.change_status', application_id=a.application_id) }}">
         <select class="input" name="status">
           {% for code, label in STATUS_LABELS.items() %}
-            <option value="{{ code }}" {% if a.status == code %}selected{% endif %}>{{ label }}</option>
+            <option value="{{ code }}" {% if a.status == code %}selected{% endif %}>{{ _(label) }}</option>
           {% endfor %}
         </select>
-        <input class="input" name="note" placeholder="Notiz (optional)">
-        <button class="btn btn-primary" type="submit">Status speichern</button>
+        <input class="input" name="note" placeholder="{{ _('Notiz (optional)') }}">
+        <button class="btn btn-primary" type="submit">{{ _("Status speichern") }}</button>
       </form>
     </section>
 
     <section class="panel">
-      <h2>Verlauf</h2>
+      <h2>{{ _("Verlauf") }}</h2>
       <ol class="timeline">
         {% for h in history %}
           <li>

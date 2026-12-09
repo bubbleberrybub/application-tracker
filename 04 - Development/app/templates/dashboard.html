@@ -1,40 +1,40 @@
 {% extends "base.html" %}
-{% block title %}Dashboard{% endblock %}
+{% block title %}{{ _("Dashboard") }}{% endblock %}
 
 {% block content %}
 <header class="page-header">
   <div>
-    <h1>Dashboard</h1>
-    <p class="muted">Überblick über alle Bewerbungen</p>
+    <h1>{{ _("Dashboard") }}</h1>
+    <p class="muted">{{ _("Überblick über alle Bewerbungen") }}</p>
   </div>
   <div class="actions">
-    <a class="btn btn-primary" href="{{ url_for('applications.new') }}">+ Neue Bewerbung</a>
-    <a class="btn" href="{{ url_for('companies.new') }}">+ Neues Unternehmen</a>
+    <a class="btn btn-primary" href="{{ url_for('applications.new') }}">+ {{ _("Neue Bewerbung") }}</a>
+    <a class="btn" href="{{ url_for('companies.new') }}">+ {{ _("Neues Unternehmen") }}</a>
   </div>
 </header>
 
 <section class="stats">
   <div class="stat">
-    <span class="stat-label">Bewerbungen gesamt</span>
+    <span class="stat-label">{{ _("Bewerbungen gesamt") }}</span>
     <span class="stat-value">{{ stats.applications }}</span>
   </div>
   <div class="stat">
-    <span class="stat-label">Aktiv</span>
+    <span class="stat-label">{{ _("Aktiv") }}</span>
     <span class="stat-value">{{ stats.active }}</span>
   </div>
   <div class="stat">
-    <span class="stat-label">Vorstellungsgespräche</span>
+    <span class="stat-label">{{ _("Vorstellungsgespräche") }}</span>
     <span class="stat-value">{{ stats.interviews }}</span>
   </div>
   <div class="stat">
-    <span class="stat-label">Unternehmen</span>
+    <span class="stat-label">{{ _("Unternehmen") }}</span>
     <span class="stat-value">{{ stats.companies }}</span>
   </div>
 </section>
 
 <section class="panels">
   <div class="panel">
-    <h2>Anstehende Termine</h2>
+    <h2>{{ _("Anstehende Termine") }}</h2>
     {% if upcoming_events %}
       <ul class="list">
         {% for e in upcoming_events %}
@@ -48,12 +48,12 @@
         {% endfor %}
       </ul>
     {% else %}
-      <p class="empty">Keine anstehenden Termine.</p>
+      <p class="empty">{{ _("Keine anstehenden Termine.") }}</p>
     {% endif %}
   </div>
 
   <div class="panel">
-    <h2>Letzte Aktivitäten</h2>
+    <h2>{{ _("Letzte Aktivitäten") }}</h2>
     {% if recent_activity %}
       <ul class="list">
         {% for a in recent_activity %}
@@ -67,7 +67,7 @@
         {% endfor %}
       </ul>
     {% else %}
-      <p class="empty">Noch keine Aktivitäten. Lege deine erste Bewerbung an.</p>
+      <p class="empty">{{ _("Noch keine Aktivitäten. Lege deine erste Bewerbung an.") }}</p>
     {% endif %}
   </div>
 </section>

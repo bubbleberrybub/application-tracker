@@ -1,87 +1,87 @@
 {% extends "base.html" %}
 {% set is_edit = application is not none %}
-{% block title %}{{ "Bewerbung bearbeiten" if is_edit else "Neue Bewerbung" }}{% endblock %}
+{% block title %}{{ _("Bewerbung bearbeiten") if is_edit else _("Neue Bewerbung") }}{% endblock %}
 
 {% block content %}
 <header class="page-header">
   <div>
     <a class="back" href="{{ url_for('applications.detail', application_id=application.application_id) if is_edit else url_for('applications.index') }}">←
-      {{ "Zurück zur Bewerbung" if is_edit else "Bewerbungen" }}</a>
-    <h1>{{ "Bewerbung bearbeiten" if is_edit else "Neue Bewerbung" }}</h1>
+      {{ _("Zurück zur Bewerbung") if is_edit else _("Bewerbungen") }}</a>
+    <h1>{{ _("Bewerbung bearbeiten") if is_edit else _("Neue Bewerbung") }}</h1>
   </div>
 </header>
 
 <form class="panel form" method="post">
   <div class="form-grid">
     <label class="field span-2">
-      <span>Position *</span>
+      <span>{{ _("Position *") }}</span>
       <input class="input" name="position_title" value="{{ form.position_title }}" required
-             placeholder="z. B. Fachinformatiker Anwendungsentwicklung">
+             placeholder="{{ _('z. B. Fachinformatiker Anwendungsentwicklung') }}">
     </label>
 
     <label class="field span-2">
-      <span>Unternehmen *</span>
+      <span>{{ _("Unternehmen *") }}</span>
       {# Free text with suggestions: a new name creates a new company. #}
       <input class="input" name="company_name" value="{{ form.company_name }}" required
-             list="company-list" autocomplete="off" placeholder="z. B. Bosch">
+             list="company-list" autocomplete="off" placeholder="{{ _('z. B. Bosch') }}">
       <datalist id="company-list">
         {% for name in companies %}<option value="{{ name }}">{% endfor %}
       </datalist>
-      <small class="muted">Neuer Name = neues Unternehmen wird angelegt.</small>
+      <small class="muted">{{ _("Neuer Name = neues Unternehmen wird angelegt.") }}</small>
     </label>
 
     <label class="field">
-      <span>Art</span>
+      <span>{{ _("Art") }}</span>
       <select class="input" name="application_type">
         {% for code, label in APPLICATION_TYPE_LABELS.items() %}
-          <option value="{{ code }}" {% if form.application_type == code %}selected{% endif %}>{{ label }}</option>
+          <option value="{{ code }}" {% if form.application_type == code %}selected{% endif %}>{{ _(label) }}</option>
         {% endfor %}
       </select>
     </label>
 
     <label class="field">
-      <span>Status</span>
+      <span>{{ _("Status") }}</span>
       <select class="input" name="status">
         {% for code, label in STATUS_LABELS.items() %}
-          <option value="{{ code }}" {% if form.status == code %}selected{% endif %}>{{ label }}</option>
+          <option value="{{ code }}" {% if form.status == code %}selected{% endif %}>{{ _(label) }}</option>
         {% endfor %}
       </select>
     </label>
 
     <label class="field">
-      <span>Beworben am</span>
+      <span>{{ _("Beworben am") }}</span>
       <input class="input" type="date" name="applied_date" value="{{ form.applied_date }}">
     </label>
 
     <label class="field">
-      <span>Startdatum</span>
+      <span>{{ _("Startdatum") }}</span>
       <input class="input" type="date" name="start_date" value="{{ form.start_date }}">
     </label>
 
     <label class="field">
-      <span>Ort</span>
-      <input class="input" name="location" value="{{ form.location }}" placeholder="z. B. Stuttgart">
+      <span>{{ _("Ort") }}</span>
+      <input class="input" name="location" value="{{ form.location }}" placeholder="{{ _('z. B. Stuttgart') }}">
     </label>
 
     <label class="field">
-      <span>Quelle</span>
-      <input class="input" name="source" value="{{ form.source }}" placeholder="z. B. StepStone, Website">
+      <span>{{ _("Quelle") }}</span>
+      <input class="input" name="source" value="{{ form.source }}" placeholder="{{ _('z. B. StepStone, Website') }}">
     </label>
 
     <label class="field span-2">
-      <span>Link zur Stellenanzeige</span>
+      <span>{{ _("Link zur Stellenanzeige") }}</span>
       <input class="input" type="url" name="job_url" value="{{ form.job_url }}" placeholder="https://…">
     </label>
 
     <label class="field span-2">
-      <span>Notizen</span>
+      <span>{{ _("Notizen") }}</span>
       <textarea class="input" name="notes" rows="5">{{ form.notes }}</textarea>
     </label>
   </div>
 
   <div class="form-actions">
-    <button class="btn btn-primary" type="submit">Speichern</button>
-    <a class="btn btn-ghost" href="{{ url_for('applications.detail', application_id=application.application_id) if is_edit else url_for('applications.index') }}">Abbrechen</a>
+    <button class="btn btn-primary" type="submit">{{ _("Speichern") }}</button>
+    <a class="btn btn-ghost" href="{{ url_for('applications.detail', application_id=application.application_id) if is_edit else url_for('applications.index') }}">{{ _("Abbrechen") }}</a>
   </div>
 </form>
 {% endblock %}

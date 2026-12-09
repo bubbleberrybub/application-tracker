@@ -1,69 +1,69 @@
 {% extends "base.html" %}
 {% set is_edit = company is not none %}
 {% set back_url = url_for('companies.detail', company_id=company.company_id) if is_edit else url_for('companies.index') %}
-{% block title %}{{ "Unternehmen bearbeiten" if is_edit else "Neues Unternehmen" }}{% endblock %}
+{% block title %}{{ _("Unternehmen bearbeiten") if is_edit else _("Neues Unternehmen") }}{% endblock %}
 
 {% block content %}
 <header class="page-header">
   <div>
-    <a class="back" href="{{ back_url }}">← {{ company.name if is_edit else "Unternehmen" }}</a>
-    <h1>{{ "Unternehmen bearbeiten" if is_edit else "Neues Unternehmen" }}</h1>
+    <a class="back" href="{{ back_url }}">← {{ company.name if is_edit else _("Unternehmen") }}</a>
+    <h1>{{ _("Unternehmen bearbeiten") if is_edit else _("Neues Unternehmen") }}</h1>
   </div>
 </header>
 
 <form class="panel form" method="post">
   <div class="form-grid">
-    <h2 class="form-section span-2">Allgemein</h2>
+    <h2 class="form-section span-2">{{ _("Allgemein") }}</h2>
     <label class="field span-2">
-      <span>Name *</span>
-      <input class="input" name="name" value="{{ form.name }}" required placeholder="z. B. Bosch">
+      <span>{{ _("Name *") }}</span>
+      <input class="input" name="name" value="{{ form.name }}" required placeholder="{{ _('z. B. Bosch') }}">
     </label>
     <label class="field">
-      <span>Branche</span>
-      <input class="input" name="industry" value="{{ form.industry }}" placeholder="z. B. IT, Automobil">
+      <span>{{ _("Branche") }}</span>
+      <input class="input" name="industry" value="{{ form.industry }}" placeholder="{{ _('z. B. IT, Automobil') }}">
     </label>
     <label class="field">
-      <span>Website</span>
+      <span>{{ _("Website") }}</span>
       <input class="input" name="website" value="{{ form.website }}" placeholder="bosch.de">
     </label>
 
-    <h2 class="form-section span-2">Kontakt</h2>
+    <h2 class="form-section span-2">{{ _("Kontakt") }}</h2>
     <label class="field">
-      <span>E-Mail</span>
+      <span>{{ _("E-Mail") }}</span>
       <input class="input" type="email" name="email" value="{{ form.email }}" placeholder="karriere@…">
     </label>
     <label class="field">
-      <span>Telefon</span>
+      <span>{{ _("Telefon") }}</span>
       <input class="input" type="tel" name="phone" value="{{ form.phone }}">
     </label>
 
-    <h2 class="form-section span-2">Adresse</h2>
+    <h2 class="form-section span-2">{{ _("Adresse") }}</h2>
     <label class="field span-2">
-      <span>Straße und Hausnummer</span>
+      <span>{{ _("Straße und Hausnummer") }}</span>
       <input class="input" name="street" value="{{ form.street }}">
     </label>
     <label class="field">
-      <span>PLZ</span>
+      <span>{{ _("PLZ") }}</span>
       <input class="input" name="postal_code" value="{{ form.postal_code }}" inputmode="numeric">
     </label>
     <label class="field">
-      <span>Ort</span>
+      <span>{{ _("Ort") }}</span>
       <input class="input" name="city" value="{{ form.city }}">
     </label>
     <label class="field">
-      <span>Land</span>
+      <span>{{ _("Land") }}</span>
       <input class="input" name="country" value="{{ form.country }}">
     </label>
 
     <label class="field span-2">
-      <span>Notizen</span>
+      <span>{{ _("Notizen") }}</span>
       <textarea class="input" name="notes" rows="4">{{ form.notes }}</textarea>
     </label>
   </div>
 
   <div class="form-actions">
-    <button class="btn btn-primary" type="submit">Speichern</button>
-    <a class="btn btn-ghost" href="{{ back_url }}">Abbrechen</a>
+    <button class="btn btn-primary" type="submit">{{ _("Speichern") }}</button>
+    <a class="btn btn-ghost" href="{{ back_url }}">{{ _("Abbrechen") }}</a>
   </div>
 </form>
 {% endblock %}

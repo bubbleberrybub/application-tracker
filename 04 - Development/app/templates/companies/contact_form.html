@@ -1,19 +1,19 @@
 {% extends "base.html" %}
-{% block title %}Ansprechpartner bearbeiten{% endblock %}
+{% block title %}{{ _("Ansprechpartner bearbeiten") }}{% endblock %}
 
 {% block content %}
 <header class="page-header">
   <div>
     <a class="back" href="{{ url_for('companies.detail', company_id=company.company_id, _anchor='contacts') }}">← {{ company.name }}</a>
-    <h1>Ansprechpartner bearbeiten</h1>
+    <h1>{{ _("Ansprechpartner bearbeiten") }}</h1>
   </div>
 </header>
 
 <form class="panel form" method="post">
   {% include "companies/_contact_fields.html" %}
   <div class="form-actions">
-    <button class="btn btn-primary" type="submit">Speichern</button>
-    <a class="btn btn-ghost" href="{{ url_for('companies.detail', company_id=company.company_id, _anchor='contacts') }}">Abbrechen</a>
+    <button class="btn btn-primary" type="submit">{{ _("Speichern") }}</button>
+    <a class="btn btn-ghost" href="{{ url_for('companies.detail', company_id=company.company_id, _anchor='contacts') }}">{{ _("Abbrechen") }}</a>
   </div>
 </form>
 {% endblock %}

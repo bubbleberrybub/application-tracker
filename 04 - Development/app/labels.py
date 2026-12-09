@@ -1,7 +1,7 @@
 """Display labels and formatting for templates.
 
 The database stores English codes (e.g. 'interview'). This module turns
-them into German text for the interface. Other languages come later.
+them into German text; _() then translates it into the chosen language.
 """
 
 from datetime import datetime
@@ -9,54 +9,55 @@ from datetime import datetime
 from flask import has_request_context
 
 from .db import get_settings
+from .i18n import N_, _
 
 STATUS_LABELS = {
-    "draft": "Entwurf",
-    "submitted": "Versendet",
-    "in_review": "In Bearbeitung",
-    "interview": "Vorstellungsgespräch",
-    "offer": "Angebot",
-    "accepted": "Angenommen",
-    "rejected": "Absage",
-    "withdrawn": "Zurückgezogen",
+    "draft": N_("Entwurf"),
+    "submitted": N_("Versendet"),
+    "in_review": N_("In Bearbeitung"),
+    "interview": N_("Vorstellungsgespräch"),
+    "offer": N_("Angebot"),
+    "accepted": N_("Angenommen"),
+    "rejected": N_("Absage"),
+    "withdrawn": N_("Zurückgezogen"),
 }
 
 # Statuses that mean "still in progress".
 ACTIVE_STATUSES = ("submitted", "in_review", "interview", "offer")
 
 APPLICATION_TYPE_LABELS = {
-    "job": "Stelle",
-    "apprenticeship": "Ausbildung",
-    "internship": "Praktikum",
-    "working_student": "Werkstudent",
-    "other": "Sonstiges",
+    "job": N_("Stelle"),
+    "apprenticeship": N_("Ausbildung"),
+    "internship": N_("Praktikum"),
+    "working_student": N_("Werkstudent"),
+    "other": N_("Sonstiges"),
 }
 
 EVENT_TYPE_LABELS = {
-    "interview": "Vorstellungsgespräch",
-    "phone_call": "Telefonat",
-    "video_call": "Videocall",
-    "meeting": "Treffen",
-    "assessment": "Assessment",
-    "deadline": "Frist",
-    "follow_up": "Nachfassen",
-    "other": "Sonstiges",
+    "interview": N_("Vorstellungsgespräch"),
+    "phone_call": N_("Telefonat"),
+    "video_call": N_("Videocall"),
+    "meeting": N_("Treffen"),
+    "assessment": N_("Assessment"),
+    "deadline": N_("Frist"),
+    "follow_up": N_("Nachfassen"),
+    "other": N_("Sonstiges"),
 }
 
 
 CHANNEL_LABELS = {
-    "email": "E-Mail",
-    "phone": "Telefon",
-    "meeting": "Treffen",
-    "video_call": "Videocall",
-    "letter": "Brief",
-    "portal": "Bewerbungsportal",
-    "other": "Sonstiges",
+    "email": N_("E-Mail"),
+    "phone": N_("Telefon"),
+    "meeting": N_("Treffen"),
+    "video_call": N_("Videocall"),
+    "letter": N_("Brief"),
+    "portal": N_("Bewerbungsportal"),
+    "other": N_("Sonstiges"),
 }
 
 DIRECTION_LABELS = {
-    "outgoing": "Ausgehend",
-    "incoming": "Eingehend",
+    "outgoing": N_("Ausgehend"),
+    "incoming": N_("Eingehend"),
 }
 
 
@@ -115,11 +116,11 @@ def format_time(value):
 
 def init_app(app):
     """Make the labels available in templates as filters."""
-    app.jinja_env.filters["status_label"] = lambda c: STATUS_LABELS.get(c, c)
-    app.jinja_env.filters["type_label"] = lambda c: APPLICATION_TYPE_LABELS.get(c, c)
-    app.jinja_env.filters["event_label"] = lambda c: EVENT_TYPE_LABELS.get(c, c)
-    app.jinja_env.filters["channel_label"] = lambda c: CHANNEL_LABELS.get(c, c)
-    app.jinja_env.filters["direction_label"] = lambda c: DIRECTION_LABELS.get(c, c)
+    app.jinja_env.filters["status_label"] = lambda c: _(STATUS_LABELS.get(c, c))
+    app.jinja_env.filters["type_label"] = lambda c: _(APPLICATION_TYPE_LABELS.get(c, c))
+    app.jinja_env.filters["event_label"] = lambda c: _(EVENT_TYPE_LABELS.get(c, c))
+    app.jinja_env.filters["channel_label"] = lambda c: _(CHANNEL_LABELS.get(c, c))
+    app.jinja_env.filters["direction_label"] = lambda c: _(DIRECTION_LABELS.get(c, c))
     app.jinja_env.filters["datetime"] = format_datetime
     app.jinja_env.filters["time"] = format_time
     app.jinja_env.filters["date"] = lambda v: format_datetime(v, with_time=False)

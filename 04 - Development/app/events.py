@@ -12,22 +12,25 @@ from flask import (Blueprint, abort, flash, redirect, render_template,
                    request, url_for)
 
 from .db import get_db, get_setting
+from .i18n import N_, _
 from .labels import EVENT_TYPE_LABELS
 
 bp = Blueprint("calendar", __name__, url_prefix="/calendar")
 
 # Written out by hand: month names from the system locale would depend on
 # the language Windows is set to.
-MONTH_NAMES = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli",
-               "August", "September", "Oktober", "November", "Dezember"]
-WEEKDAYS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"]
+# N_() marks them for translation; they are translated when shown.
+MONTH_NAMES = [N_("Januar"), N_("Februar"), N_("März"), N_("April"), N_("Mai"),
+               N_("Juni"), N_("Juli"), N_("August"), N_("September"),
+               N_("Oktober"), N_("November"), N_("Dezember")]
+WEEKDAYS = [N_("Mo"), N_("Di"), N_("Mi"), N_("Do"), N_("Fr"), N_("Sa"), N_("So")]
 
 # Reminder choices: minutes before the start -> label.
 REMINDER_PRESETS = {
-    15: "15 Minuten vorher",
-    60: "1 Stunde vorher",
-    1440: "1 Tag vorher",
-    10080: "1 Woche vorher",
+    15: N_("15 Minuten vorher"),
+    60: N_("1 Stunde vorher"),
+    1440: N_("1 Tag vorher"),
+    10080: N_("1 Woche vorher"),
 }
 
 DB_FORMAT = "%Y-%m-%d %H:%M:%S"
@@ -114,9 +117,9 @@ def read_event_form():
     errors = []
 
     if not form["title"]:
-        errors.append("Bitte gib einen Titel an.")
+        errors.append(_("Bitte gib einen Titel an."))
     if form["event_type"] not in EVENT_TYPE_LABELS:
-        errors.append("Bitte wähle eine gültige Art.")
+        errors.append(_("Bitte wähle eine gültige Art."))
 
     # --- Date and time -> start_at / end_at ---
     start_at = end_at = None
@@ -124,7 +127,7 @@ def read_event_form():
         day = date.fromisoformat(form["date"])
     except ValueError:
         day = None
-        errors.append("Bitte gib ein gültiges Datum an.")
+        errors.append(_("Bitte gib ein gültiges Datum an."))
 
     if day and form["all_day"]:
         start_at = datetime.combine(day, time(0, 0))
@@ -132,33 +135,42 @@ def read_event_form():
         try:
             start_at = datetime.combine(day, time.fromisoformat(form["start_time"]))
         except ValueError:
-            errors.append("Bitte gib eine Startzeit an (oder wähle „Ganztägig“).")
+            errors.append(_("Bitte gib eine Startzeit an (oder wähle „Ganztägig“)."))
         if form["end_time"]:
             try:
                 end_at = datetime.combine(day, time.fromisoformat(form["end_time"]))
             except ValueError:
-                errors.append("Die Endzeit ist ungültig.")
+                errors.append(_("Die Endzeit ist ungültig."))
             else:
                 if start_at and end_at < start_at:
-                    errors.append("Die Endzeit liegt vor der Startzeit.")
+                    errors.append(_("Die Endzeit liegt vor der Startzeit."))
 
     # --- Links: the application and the contact must fit the company ---
     db = get_db()
     company_id = form["company_id"]
     if company_id and not db.execute(
             "SELECT 1 FROM companies WHERE company_id = ?", (company_id,)).fetchone():
-        errors.append("Unternehmen nicht gefunden.")
+        errors.append(_("Unternehmen nicht gefunden."))
 
-    for key, table, label in (("application_id", "applications", "Die Bewerbung"),
-                              ("contact_id", "contacts", "Der Ansprechpartner")):
+    # Whole sentences per case (not "{label} wurde nicht gefunden"):
+    # other languages build such sentences differently.
+    links = (
+        ("application_id", "applications",
+         N_("Die Bewerbung wurde nicht gefunden."),
+         N_("Die Bewerbung gehört nicht zum gewählten Unternehmen.")),
+        ("contact_id", "contacts",
+         N_("Der Ansprechpartner wurde nicht gefunden."),
+         N_("Der Ansprechpartner gehört nicht zum gewählten Unternehmen.")),
+    )
+    for key, table, not_found, wrong_company in links:
         if not form[key]:
             continue
         row = db.execute(f"SELECT company_id FROM {table} WHERE {key} = ?",
                          (form[key],)).fetchone()
         if row is None:
-            errors.append(f"{label} wurde nicht gefunden.")
+            errors.append(_(not_found))
         elif company_id and row["company_id"] != company_id:
-            errors.append(f"{label} gehört nicht zum gewählten Unternehmen.")
+            errors.append(_(wrong_company))
         else:
             # Chosen an application but no company? Take its company.
             company_id = row["company_id"]
@@ -262,8 +274,8 @@ def index():
     return render_template(
         "calendar/index.html",
         weeks=weeks, first=first, today=today,
-        month_title=f"{MONTH_NAMES[first.month - 1]} {first.year}",
-        weekdays=WEEKDAYS, events_by_day=events_by_day,
+        month_title=f"{_(MONTH_NAMES[first.month - 1])} {first.year}",
+        weekdays=[_(name) for name in WEEKDAYS], events_by_day=events_by_day,
         max_per_day=MAX_EVENTS_PER_DAY, upcoming=upcoming,
         prev_url=month_url(first - timedelta(days=1)),
         next_url=month_url(first + timedelta(days=31)),
@@ -292,7 +304,7 @@ def new():
             ).lastrowid
             save_reminders(event_id, values["start_at"], form["reminders"])
             db.commit()
-            flash("Termin gespeichert.", "success")
+            flash(_("Termin gespeichert."), "success")
             return redirect(url_for("calendar.detail", event_id=event_id))
         for e in errors:
             flash(e, "error")
@@ -320,7 +332,7 @@ def new():
         ).fetchone()
         if row:
             company_id = row["company_id"]
-            title = f"Vorstellungsgespräch {row['name']}"
+            title = _("Vorstellungsgespräch %(company)s", company=row["name"])
         else:
             application_id = None
 
@@ -368,7 +380,7 @@ def edit(event_id):
             )
             save_reminders(event_id, values["start_at"], form["reminders"])
             db.commit()
-            flash("Änderungen gespeichert.", "success")
+            flash(_("Änderungen gespeichert."), "success")
             return redirect(url_for("calendar.detail", event_id=event_id))
         for e in errors:
             flash(e, "error")
@@ -401,7 +413,7 @@ def delete(event_id):
     db = get_db()
     db.execute("DELETE FROM events WHERE event_id = ?", (event_id,))  # reminders: CASCADE
     db.commit()
-    flash(f"Termin „{event['title']}“ gelöscht.", "success")
+    flash(_("Termin „%(title)s“ gelöscht.", title=event["title"]), "success")
     return redirect(month_url(datetime.strptime(event["start_at"], DB_FORMAT)))
 
 
