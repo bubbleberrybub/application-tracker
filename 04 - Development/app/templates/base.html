@@ -29,7 +29,7 @@
 
   {% set nav = [
     ('main.dashboard', 'dashboard', 'Dashboard'),
-    ('main.applications', 'applications', 'Bewerbungen'),
+    ('applications.index', 'applications', 'Bewerbungen'),
     ('main.companies', 'companies', 'Unternehmen'),
     ('main.calendar', 'calendar', 'Kalender'),
     ('main.settings', 'settings', 'Einstellungen'),
@@ -43,8 +43,13 @@
       </a>
       <nav>
         {% for endpoint, icon_name, label in nav %}
+          {# Active: this exact page, or any page of the same section
+             (e.g. all applications.* pages light up "Bewerbungen"). #}
+          {% set section = endpoint.split('.')[0] %}
+          {% set is_active = request.endpoint == endpoint
+               or (section != 'main' and request.blueprint == section) %}
           <a href="{{ url_for(endpoint) }}"
-             class="nav-link{% if request.endpoint == endpoint %} active{% endif %}">
+             class="nav-link{% if is_active %} active{% endif %}">
             {{ icon(icon_name) }}<span>{{ label }}</span>
           </a>
         {% endfor %}
@@ -52,6 +57,16 @@
     </aside>
 
     <main class="content">
+      {# Short messages after an action, e.g. "Bewerbung gespeichert." #}
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flashes">
+            {% for category, message in messages %}
+              <div class="flash flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
       {% block content %}{% endblock %}
     </main>
   </div>

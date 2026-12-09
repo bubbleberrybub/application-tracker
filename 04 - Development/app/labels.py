@@ -17,6 +17,9 @@ STATUS_LABELS = {
     "withdrawn": "Zurückgezogen",
 }
 
+# Statuses that mean "still in progress".
+ACTIVE_STATUSES = ("submitted", "in_review", "interview", "offer")
+
 APPLICATION_TYPE_LABELS = {
     "job": "Stelle",
     "apprenticeship": "Ausbildung",
@@ -55,3 +58,9 @@ def init_app(app):
     app.jinja_env.filters["event_label"] = lambda c: EVENT_TYPE_LABELS.get(c, c)
     app.jinja_env.filters["datetime"] = format_datetime
     app.jinja_env.filters["date"] = lambda v: format_datetime(v, with_time=False)
+
+    # The label dictionaries, e.g. for <select> lists in forms.
+    app.context_processor(lambda: {
+        "STATUS_LABELS": STATUS_LABELS,
+        "APPLICATION_TYPE_LABELS": APPLICATION_TYPE_LABELS,
+    })

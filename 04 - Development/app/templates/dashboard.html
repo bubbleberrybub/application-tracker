@@ -8,7 +8,7 @@
     <p class="muted">Überblick über alle Bewerbungen</p>
   </div>
   <div class="actions">
-    <a class="btn btn-primary" href="{{ url_for('main.applications') }}">+ Neue Bewerbung</a>
+    <a class="btn btn-primary" href="{{ url_for('applications.new') }}">+ Neue Bewerbung</a>
     <a class="btn" href="{{ url_for('main.companies') }}">+ Neues Unternehmen</a>
   </div>
 </header>
@@ -59,7 +59,7 @@
         {% for a in recent_activity %}
           <li>
             <div>
-              <strong>{{ a.position_title }}</strong>
+              <a class="row-link" href="{{ url_for('applications.detail', application_id=a.application_id) }}">{{ a.position_title }}</a>
               <span class="muted">{{ a.company_name }}</span>
             </div>
             <span class="badge badge-{{ a.new_status }}">{{ a.new_status | status_label }}</span>

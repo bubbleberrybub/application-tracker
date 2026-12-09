@@ -3,11 +3,9 @@
 from flask import Blueprint, render_template
 
 from .db import get_db
+from .labels import ACTIVE_STATUSES
 
 bp = Blueprint("main", __name__)
-
-# Statuses that mean "still in progress".
-ACTIVE_STATUSES = ("submitted", "in_review", "interview", "offer")
 
 
 @bp.route("/")
@@ -41,7 +39,8 @@ def dashboard():
 
     recent_activity = db.execute(
         """
-        SELECT h.new_status, h.changed_at, a.position_title, c.name AS company_name
+        SELECT h.new_status, h.changed_at, a.application_id, a.position_title,
+               c.name AS company_name
         FROM status_history h
         JOIN applications a ON a.application_id = h.application_id
         JOIN companies c ON c.company_id = a.company_id
@@ -61,7 +60,6 @@ def dashboard():
 # Pages that are not built yet. Each gets its own route so the sidebar
 # links already work; the content follows in the next steps.
 PLACEHOLDER_PAGES = {
-    "applications": "Bewerbungen",
     "companies": "Unternehmen",
     "calendar": "Kalender",
     "settings": "Einstellungen",

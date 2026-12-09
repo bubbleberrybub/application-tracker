@@ -23,6 +23,9 @@ def create_app(test_config=None):
     if test_config is None:
         # Optional local overrides: instance/config.py
         app.config.from_pyfile("config.py", silent=True)
+        # Environment variables FLASK_<NAME> override settings,
+        # e.g. FLASK_DATABASE for a separate test database.
+        app.config.from_prefixed_env()
     else:
         app.config.update(test_config)
 
@@ -36,5 +39,8 @@ def create_app(test_config=None):
 
     from . import routes
     app.register_blueprint(routes.bp)
+
+    from . import applications
+    app.register_blueprint(applications.bp)
 
     return app

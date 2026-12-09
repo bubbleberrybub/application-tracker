@@ -1,0 +1,328 @@
+"""Bewerbungen: list, create, edit, details, status changes, delete."""
+
+from datetime import date
+
+from flask import (Blueprint, abort, flash, redirect, render_template,
+                   request, url_for)
+
+from .db import get_db
+from .labels import ACTIVE_STATUSES, APPLICATION_TYPE_LABELS, STATUS_LABELS
+
+bp = Blueprint("applications", __name__, url_prefix="/applications")
+
+# Sort options: URL value -> (label, ORDER BY clause).
+# The SQL comes only from this dictionary, never from user input.
+_STATUS_ORDER = " ".join(
+    f"WHEN '{code}' THEN {i}" for i, code in enumerate(STATUS_LABELS))
+SORT_OPTIONS = {
+    "updated": ("Zuletzt geändert", "a.updated_at DESC, a.application_id DESC"),
+    "applied": ("Bewerbungsdatum", "a.applied_date IS NULL, a.applied_date DESC"),
+    "company": ("Unternehmen A–Z",
+                "c.name COLLATE NOCASE, a.position_title COLLATE NOCASE"),
+    "status": ("Status", f"CASE a.status {_STATUS_ORDER} END, a.updated_at DESC"),
+}
+
+# Form fields of an application.
+FIELDS = ("position_title", "company_name", "application_type", "status",
+          "applied_date", "start_date", "location", "source", "job_url", "notes")
+
+
+# ---------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------
+
+def get_application(application_id):
+    """Load one application with its company name, or show 404."""
+    row = get_db().execute(
+        """
+        SELECT a.*, c.name AS company_name
+        FROM applications a
+        JOIN companies c ON c.company_id = a.company_id
+        WHERE a.application_id = ?
+        """,
+        (application_id,),
+    ).fetchone()
+    if row is None:
+        abort(404)
+    return row
+
+
+def read_form():
+    """Read and check the form. Returns (values, list of error messages)."""
+    form = {key: request.form.get(key, "").strip() for key in FIELDS}
+    errors = []
+
+    if not form["position_title"]:
+        errors.append("Bitte gib eine Position an.")
+    if not form["company_name"]:
+        errors.append("Bitte gib ein Unternehmen an.")
+    if form["application_type"] not in APPLICATION_TYPE_LABELS:
+        errors.append("Bitte wähle eine gültige Art.")
+    if form["status"] not in STATUS_LABELS:
+        errors.append("Bitte wähle einen gültigen Status.")
+    for key, label in (("applied_date", "Beworben am"),
+                       ("start_date", "Startdatum")):
+        if form[key]:
+            try:
+                date.fromisoformat(form[key])
+            except ValueError:
+                errors.append(f"{label}: ungültiges Datum.")
+    if form["job_url"] and not form["job_url"].startswith(("http://", "https://")):
+        errors.append("Der Link muss mit http:// oder https:// beginnen.")
+
+    # Sent today if the user marks it as sent without a date.
+    if form["status"] == "submitted" and not form["applied_date"]:
+        form["applied_date"] = date.today().isoformat()
+
+    return form, errors
+
+
+def find_or_create_company(name):
+    """Return the ID of the company with this name; create it if new."""
+    db = get_db()
+    row = db.execute(
+        "SELECT company_id FROM companies WHERE name = ? COLLATE NOCASE",
+        (name,),
+    ).fetchone()
+    if row:
+        return row["company_id"]
+    return db.execute(
+        "INSERT INTO companies (name) VALUES (?)", (name,)).lastrowid
+
+
+def company_names():
+    """All company names, for the suggestion list in the form."""
+    rows = get_db().execute(
+        "SELECT name FROM companies ORDER BY name COLLATE NOCASE").fetchall()
+    return [r["name"] for r in rows]
+
+
+def _or_none(value):
+    """Store empty form fields as NULL in the database."""
+    return value or None
+
+
+# ---------------------------------------------------------------------------
+# Pages
+# ---------------------------------------------------------------------------
+
+@bp.route("/")
+def index():
+    db = get_db()
+
+    q = request.args.get("q", "").strip()
+    status = request.args.get("status", "")
+    app_type = request.args.get("type", "")
+    sort = request.args.get("sort", "updated")
+    if sort not in SORT_OPTIONS:
+        sort = "updated"
+
+    # Build the WHERE part step by step. Values always go in as
+    # parameters (?), so user input can never change the SQL.
+    where, params = [], []
+    if q:
+        where.append("(a.position_title LIKE ? OR c.name LIKE ? OR a.location LIKE ?)")
+        params += [f"%{q}%"] * 3
+    if status == "active":
+        where.append(f"a.status IN ({','.join('?' * len(ACTIVE_STATUSES))})")
+        params += ACTIVE_STATUSES
+    elif status in STATUS_LABELS:
+        where.append("a.status = ?")
+        params.append(status)
+    if app_type in APPLICATION_TYPE_LABELS:
+        where.append("a.application_type = ?")
+        params.append(app_type)
+
+    sql = """
+        SELECT a.application_id, a.position_title, a.application_type,
+               a.status, a.applied_date, a.location, c.name AS company_name
+        FROM applications a
+        JOIN companies c ON c.company_id = a.company_id
+    """
+    if where:
+        sql += " WHERE " + " AND ".join(where)
+    sql += " ORDER BY " + SORT_OPTIONS[sort][1]
+    applications = db.execute(sql, params).fetchall()
+
+    # Numbers for the status chips (without search/type filter).
+    counts = dict(db.execute(
+        "SELECT status, COUNT(*) FROM applications GROUP BY status").fetchall())
+    total = sum(counts.values())
+    active = sum(counts.get(s, 0) for s in ACTIVE_STATUSES)
+
+    def filter_url(**changes):
+        """URL of this page with some filters changed; empty ones left out."""
+        args = {"q": q, "status": status, "type": app_type, "sort": sort}
+        args.update(changes)
+        if args["sort"] == "updated":
+            args["sort"] = ""
+        return url_for("applications.index", **{k: v for k, v in args.items() if v})
+
+    return render_template(
+        "applications/list.html",
+        applications=applications,
+        q=q, status=status, app_type=app_type, sort=sort,
+        sort_options=SORT_OPTIONS,
+        counts=counts, total=total, active=active,
+        filter_url=filter_url,
+    )
+
+
+@bp.route("/new", methods=("GET", "POST"))
+def new():
+    if request.method == "POST":
+        form, errors = read_form()
+        if not errors:
+            db = get_db()
+            company_id = find_or_create_company(form["company_name"])
+            application_id = db.execute(
+                """
+                INSERT INTO applications
+                    (company_id, position_title, application_type, status,
+                     applied_date, start_date, location, source, job_url, notes)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (company_id, form["position_title"], form["application_type"],
+                 form["status"], _or_none(form["applied_date"]),
+                 _or_none(form["start_date"]), _or_none(form["location"]),
+                 _or_none(form["source"]), _or_none(form["job_url"]),
+                 _or_none(form["notes"])),
+            ).lastrowid
+            db.commit()
+            flash("Bewerbung gespeichert.", "success")
+            return redirect(url_for("applications.detail",
+                                    application_id=application_id))
+        for e in errors:
+            flash(e, "error")
+    else:
+        form = {key: "" for key in FIELDS}
+        form.update(application_type="job", status="draft")
+
+    return render_template("applications/form.html", form=form,
+                           companies=company_names(), application=None)
+
+
+@bp.route("/<int:application_id>")
+def detail(application_id):
+    db = get_db()
+    application = get_application(application_id)
+    history = db.execute(
+        """
+        SELECT old_status, new_status, changed_at, note
+        FROM status_history
+        WHERE application_id = ?
+        ORDER BY changed_at DESC, history_id DESC
+        """,
+        (application_id,),
+    ).fetchall()
+    communications = db.execute(
+        """
+        SELECT channel, direction, subject, occurred_at
+        FROM communications
+        WHERE application_id = ?
+        ORDER BY occurred_at DESC
+        """,
+        (application_id,),
+    ).fetchall()
+    events = db.execute(
+        """
+        SELECT title, event_type, start_at
+        FROM events
+        WHERE application_id = ?
+        ORDER BY start_at
+        """,
+        (application_id,),
+    ).fetchall()
+    return render_template(
+        "applications/detail.html",
+        application=application, history=history,
+        communications=communications, events=events,
+    )
+
+
+@bp.route("/<int:application_id>/edit", methods=("GET", "POST"))
+def edit(application_id):
+    application = get_application(application_id)
+
+    if request.method == "POST":
+        form, errors = read_form()
+        if not errors:
+            db = get_db()
+            company_id = find_or_create_company(form["company_name"])
+            db.execute(
+                """
+                UPDATE applications
+                SET company_id = ?, position_title = ?, application_type = ?,
+                    status = ?, applied_date = ?, start_date = ?, location = ?,
+                    source = ?, job_url = ?, notes = ?,
+                    updated_at = datetime('now', 'localtime')
+                WHERE application_id = ?
+                """,
+                (company_id, form["position_title"], form["application_type"],
+                 form["status"], _or_none(form["applied_date"]),
+                 _or_none(form["start_date"]), _or_none(form["location"]),
+                 _or_none(form["source"]), _or_none(form["job_url"]),
+                 _or_none(form["notes"]), application_id),
+            )
+            db.commit()
+            flash("Änderungen gespeichert.", "success")
+            return redirect(url_for("applications.detail",
+                                    application_id=application_id))
+        for e in errors:
+            flash(e, "error")
+    else:
+        form = {key: application[key] or "" for key in FIELDS}
+
+    return render_template("applications/form.html", form=form,
+                           companies=company_names(), application=application)
+
+
+@bp.route("/<int:application_id>/status", methods=("POST",))
+def change_status(application_id):
+    application = get_application(application_id)
+    new_status = request.form.get("status", "")
+    note = request.form.get("note", "").strip()
+
+    if new_status not in STATUS_LABELS:
+        flash("Bitte wähle einen gültigen Status.", "error")
+    elif new_status == application["status"]:
+        flash("Der Status ist bereits gesetzt.", "error")
+    else:
+        db = get_db()
+        # The trigger in schema.sql writes the change to status_history.
+        db.execute(
+            """
+            UPDATE applications
+            SET status = ?,
+                applied_date = CASE WHEN ? = 'submitted' AND applied_date IS NULL
+                                    THEN date('now', 'localtime')
+                                    ELSE applied_date END,
+                updated_at = datetime('now', 'localtime')
+            WHERE application_id = ?
+            """,
+            (new_status, new_status, application_id),
+        )
+        if note:
+            db.execute(
+                """
+                UPDATE status_history SET note = ?
+                WHERE history_id = (SELECT MAX(history_id) FROM status_history
+                                    WHERE application_id = ?)
+                """,
+                (note, application_id),
+            )
+        db.commit()
+        flash(f"Status geändert: {STATUS_LABELS[new_status]}.", "success")
+
+    return redirect(url_for("applications.detail", application_id=application_id))
+
+
+@bp.route("/<int:application_id>/delete", methods=("POST",))
+def delete(application_id):
+    application = get_application(application_id)
+    db = get_db()
+    db.execute("DELETE FROM applications WHERE application_id = ?",
+               (application_id,))
+    db.commit()
+    flash(f"Bewerbung „{application['position_title']}“ gelöscht.", "success")
+    return redirect(url_for("applications.index"))
