@@ -1,6 +1,6 @@
 ## General Rules
 
-- **DBMS:** SQLite. The ready-to-run SQL is in `schema.sql` (same folder).
+- **DBMS:** SQLite. The ready-to-run SQL is in `04 - Development/app/schema.sql`.
 - **Foreign keys** are disabled by default in SQLite. The application must run `PRAGMA foreign_keys = ON;` on every new connection.
 - **Primary keys:** `INTEGER PRIMARY KEY AUTOINCREMENT`, named `<table>_id`.
 - **Dates and times** are stored as ISO 8601 text:

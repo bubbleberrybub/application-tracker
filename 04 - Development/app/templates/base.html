@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} · Application Tracker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  {# One SVG icon per menu item, drawn with simple lines. #}
+  {% macro icon(name) -%}
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+    {%- if name == 'dashboard' -%}
+      <rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/>
+      <rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/>
+    {%- elif name == 'applications' -%}
+      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>
+    {%- elif name == 'companies' -%}
+      <path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M3 21h18"/>
+      <path d="M8 7h4M8 11h4M8 15h4"/>
+    {%- elif name == 'calendar' -%}
+      <rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>
+    {%- elif name == 'settings' -%}
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>
+    {%- endif -%}
+  </svg>
+  {%- endmacro %}
+
+  {% set nav = [
+    ('main.dashboard', 'dashboard', 'Dashboard'),
+    ('main.applications', 'applications', 'Bewerbungen'),
+    ('main.companies', 'companies', 'Unternehmen'),
+    ('main.calendar', 'calendar', 'Kalender'),
+    ('main.settings', 'settings', 'Einstellungen'),
+  ] %}
+
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="{{ url_for('main.dashboard') }}">
+        <span class="brand-mark">AT</span>
+        <span class="brand-name">Application<br>Tracker</span>
+      </a>
+      <nav>
+        {% for endpoint, icon_name, label in nav %}
+          <a href="{{ url_for(endpoint) }}"
+             class="nav-link{% if request.endpoint == endpoint %} active{% endif %}">
+            {{ icon(icon_name) }}<span>{{ label }}</span>
+          </a>
+        {% endfor %}
+      </nav>
+    </aside>
+
+    <main class="content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Flask: local database and private config
+instance/
+
+# Secrets
+.env
+
+# Tests and tools
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Editors and OS
+.claude/
+.vscode/
+.idea/
+.obsidian/workspace*.json
+Thumbs.db
+Desktop.ini
+.DS_Store
