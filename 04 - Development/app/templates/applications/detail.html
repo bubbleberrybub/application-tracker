@@ -7,7 +7,7 @@
   <div>
     <a class="back" href="{{ url_for('applications.index') }}">← Bewerbungen</a>
     <h1>{{ a.position_title }}</h1>
-    <p class="muted">{{ a.company_name }} · {{ a.application_type | type_label }}
+    <p class="muted"><a class="link" href="{{ url_for('companies.detail', company_id=a.company_id) }}">{{ a.company_name }}</a> · {{ a.application_type | type_label }}
       <span class="badge badge-{{ a.status }}">{{ a.status | status_label }}</span></p>
   </div>
   <div class="actions">
@@ -24,7 +24,7 @@
     <section class="panel">
       <h2>Details</h2>
       <dl class="info-grid">
-        <dt>Unternehmen</dt><dd>{{ a.company_name }}</dd>
+        <dt>Unternehmen</dt><dd><a class="link" href="{{ url_for('companies.detail', company_id=a.company_id) }}">{{ a.company_name }}</a></dd>
         <dt>Art</dt><dd>{{ a.application_type | type_label }}</dd>
         <dt>Beworben am</dt><dd>{{ a.applied_date | date or "—" }}</dd>
         <dt>Startdatum</dt><dd>{{ a.start_date | date or "—" }}</dd>
@@ -48,14 +48,15 @@
         <ul class="list">
           {% for c in communications %}
             <li>
-              <div><strong>{{ c.subject or c.channel }}</strong>
-                <span class="muted">{{ "Eingehend" if c.direction == "incoming" else "Ausgehend" }}</span></div>
+              <div><strong>{{ c.subject or (c.channel | channel_label) }}</strong>
+                <span class="muted">{{ c.channel | channel_label }} · {{ c.direction | direction_label }}</span></div>
               <time>{{ c.occurred_at | datetime }}</time>
             </li>
           {% endfor %}
         </ul>
       {% else %}
-        <p class="empty">Noch keine Kommunikation erfasst.</p>
+        <p class="empty">Noch keine Kommunikation erfasst.
+          <a class="link" href="{{ url_for('companies.detail', company_id=a.company_id, _anchor='communication') }}">Auf der Unternehmensseite eintragen</a></p>
       {% endif %}
     </section>
 

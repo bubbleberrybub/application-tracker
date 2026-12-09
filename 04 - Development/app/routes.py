@@ -60,7 +60,6 @@ def dashboard():
 # Pages that are not built yet. Each gets its own route so the sidebar
 # links already work; the content follows in the next steps.
 PLACEHOLDER_PAGES = {
-    "companies": "Unternehmen",
     "calendar": "Kalender",
     "settings": "Einstellungen",
 }

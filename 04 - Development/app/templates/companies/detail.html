@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+{% block title %}{{ company.name }}{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <div>
+    <a class="back" href="{{ url_for('companies.index') }}">← Unternehmen</a>
+    <h1>{{ company.name }}</h1>
+    <p class="muted">
+      {{ [company.industry, company.city] | select | join(" · ") or "Keine Angaben" }}
+    </p>
+  </div>
+  <div class="actions">
+    {# Opens the application form with this company already filled in. #}
+    <a class="btn btn-primary" href="{{ url_for('applications.new', company=company.name) }}">+ Bewerbung</a>
+    <a class="btn" href="{{ url_for('companies.edit', company_id=company.company_id) }}">Bearbeiten</a>
+    <form method="post" action="{{ url_for('companies.delete', company_id=company.company_id) }}"
+          onsubmit="return confirm('Unternehmen löschen? Ansprechpartner, Kommunikation und Termine werden ebenfalls gelöscht.');">
+      <button class="btn btn-danger" type="submit">Löschen</button>
+    </form>
+  </div>
+</header>
+
+<div class="detail-layout">
+  <div class="detail-main">
+
+    {# ---------- Applications ---------- #}
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Bewerbungen <span class="count">{{ applications | length }}</span></h2>
+      </div>
+      {% if applications %}
+        <ul class="list">
+          {% for a in applications %}
+            <li>
+              <div>
+                <a class="row-link" href="{{ url_for('applications.detail', application_id=a.application_id) }}">{{ a.position_title }}</a>
+                <span class="muted">{{ a.application_type | type_label }}{% if a.applied_date %} · beworben am {{ a.applied_date | date }}{% endif %}</span>
+              </div>
+              <span class="badge badge-{{ a.status }}">{{ a.status | status_label }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="empty">Noch keine Bewerbungen bei diesem Unternehmen.</p>
+      {% endif %}
+    </section>
+
+    {# ---------- Communication history ---------- #}
+    <section class="panel" id="communication">
+      <div class="panel-header">
+        <h2>Kommunikation <span class="count">{{ communications | length }}</span></h2>
+      </div>
+
+      {# <details> opens and closes without JavaScript. #}
+      <details class="add-form">
+        <summary>+ Neuer Eintrag</summary>
+        <form class="form" method="post" action="{{ url_for('companies.add_communication', company_id=company.company_id) }}">
+          <div class="form-grid">
+            <label class="field">
+              <span>Kanal</span>
+              <select class="input" name="channel">
+                {% for code, label in CHANNEL_LABELS.items() %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
+              </select>
+            </label>
+            <label class="field">
+              <span>Richtung</span>
+              <select class="input" name="direction">
+                {% for code, label in DIRECTION_LABELS.items() %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
+              </select>
+            </label>
+            <label class="field">
+              <span>Datum und Uhrzeit</span>
+              <input class="input" type="datetime-local" name="occurred_at" value="{{ now }}" required>
+            </label>
+            <label class="field">
+              <span>Ansprechpartner</span>
+              <select class="input" name="contact_id">
+                <option value="">—</option>
+                {% for p in contacts %}<option value="{{ p.contact_id }}">{{ p.first_name or "" }} {{ p.last_name }}</option>{% endfor %}
+              </select>
+            </label>
+            <label class="field span-2">
+              <span>Bewerbung</span>
+              <select class="input" name="application_id">
+                <option value="">— allgemein, keine bestimmte Bewerbung —</option>
+                {% for a in applications %}<option value="{{ a.application_id }}">{{ a.position_title }}</option>{% endfor %}
+              </select>
+            </label>
+            <label class="field span-2">
+              <span>Betreff</span>
+              <input class="input" name="subject" placeholder="z. B. Bewerbungsunterlagen gesendet">
+            </label>
+            <label class="field span-2">
+              <span>Inhalt / Zusammenfassung</span>
+              <textarea class="input" name="content" rows="3"></textarea>
+            </label>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit">Eintrag speichern</button>
+          </div>
+        </form>
+      </details>
+
+      {% if communications %}
+        <ol class="comm-list">
+          {% for m in communications %}
+            <li class="comm comm-{{ m.direction }}">
+              <span class="comm-arrow" title="{{ m.direction | direction_label }}">{{ "↙" if m.direction == "incoming" else "↗" }}</span>
+              <div class="comm-body">
+                <div class="comm-head">
+                  <strong>{{ m.subject or (m.channel | channel_label) }}</strong>
+                  <time>{{ m.occurred_at | datetime }}</time>
+                </div>
+                <div class="meta">
+                  {{ m.channel | channel_label }} · {{ m.direction | direction_label }}
+                  {% if m.contact_name %} · {{ m.contact_name }}{% endif %}
+                  {% if m.position_title %} · <a class="link" href="{{ url_for('applications.detail', application_id=m.application_id) }}">{{ m.position_title }}</a>{% endif %}
+                </div>
+                {% if m.content %}<p class="notes">{{ m.content }}</p>{% endif %}
+              </div>
+              <form method="post" action="{{ url_for('companies.delete_communication', communication_id=m.communication_id) }}"
+                    onsubmit="return confirm('Eintrag löschen?');">
+                <button class="icon-btn" type="submit" title="Löschen">✕</button>
+              </form>
+            </li>
+          {% endfor %}
+        </ol>
+      {% else %}
+        <p class="empty">Noch keine Kommunikation erfasst.</p>
+      {% endif %}
+    </section>
+
+    {# ---------- Events ---------- #}
+    <section class="panel">
+      <h2>Termine</h2>
+      {% if events %}
+        <ul class="list">
+          {% for e in events %}
+            <li>
+              <div><strong>{{ e.title }}</strong><span class="muted">{{ e.event_type | event_label }}</span></div>
+              <time>{{ e.start_at | datetime }}</time>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="empty">Keine Termine. Termine kommen mit dem Kalender.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <aside class="detail-side">
+    {# ---------- Contact details ---------- #}
+    <section class="panel">
+      <h2>Kontaktdaten</h2>
+      <dl class="info-list">
+        {% if company.website %}<dt>Website</dt><dd><a class="link" href="{{ company.website }}" target="_blank" rel="noopener">{{ company.website | replace("https://", "") | replace("http://", "") }} ↗</a></dd>{% endif %}
+        {% if company.email %}<dt>E-Mail</dt><dd><a class="link" href="mailto:{{ company.email }}">{{ company.email }}</a></dd>{% endif %}
+        {% if company.phone %}<dt>Telefon</dt><dd><a class="link" href="tel:{{ company.phone }}">{{ company.phone }}</a></dd>{% endif %}
+        {% if company.street or company.city %}
+          <dt>Adresse</dt>
+          <dd>{% if company.street %}{{ company.street }}<br>{% endif %}{{ company.postal_code or "" }} {{ company.city or "" }}{% if company.country %}<br>{{ company.country }}{% endif %}</dd>
+        {% endif %}
+      </dl>
+      {% if not (company.website or company.email or company.phone or company.street or company.city) %}
+        <p class="empty">Keine Kontaktdaten. <a class="link" href="{{ url_for('companies.edit', company_id=company.company_id) }}">Ergänzen</a></p>
+      {% endif %}
+    </section>
+
+    {# ---------- Contact persons ---------- #}
+    <section class="panel" id="contacts">
+      <div class="panel-header">
+        <h2>Ansprechpartner <span class="count">{{ contacts | length }}</span></h2>
+      </div>
+
+      {% if contacts %}
+        <ul class="people">
+          {% for p in contacts %}
+            <li>
+              <div class="person-head">
+                <strong>{{ p.first_name or "" }} {{ p.last_name }}</strong>
+                <span class="person-actions">
+                  <a class="icon-btn" href="{{ url_for('companies.edit_contact', contact_id=p.contact_id) }}" title="Bearbeiten">✎</a>
+                  <form method="post" action="{{ url_for('companies.delete_contact', contact_id=p.contact_id) }}"
+                        onsubmit="return confirm('Ansprechpartner löschen?');">
+                    <button class="icon-btn" type="submit" title="Löschen">✕</button>
+                  </form>
+                </span>
+              </div>
+              {% if p.position %}<span class="muted">{{ p.position }}</span>{% endif %}
+              {% if p.email %}<a class="link" href="mailto:{{ p.email }}">{{ p.email }}</a>{% endif %}
+              {% if p.phone %}<a class="link" href="tel:{{ p.phone }}">{{ p.phone }}</a>{% endif %}
+              {% if p.notes %}<p class="notes small">{{ p.notes }}</p>{% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="empty">Noch keine Ansprechpartner.</p>
+      {% endif %}
+
+      <details class="add-form">
+        <summary>+ Ansprechpartner hinzufügen</summary>
+        <form class="form" method="post" action="{{ url_for('companies.add_contact', company_id=company.company_id) }}">
+          {% with form = none %}{% include "companies/_contact_fields.html" %}{% endwith %}
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit">Hinzufügen</button>
+          </div>
+        </form>
+      </details>
+    </section>
+
+    {% if company.notes %}
+      <section class="panel">
+        <h2>Notizen</h2>
+        <p class="notes">{{ company.notes }}</p>
+      </section>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

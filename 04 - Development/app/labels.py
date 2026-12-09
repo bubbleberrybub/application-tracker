@@ -40,6 +40,22 @@ EVENT_TYPE_LABELS = {
 }
 
 
+CHANNEL_LABELS = {
+    "email": "E-Mail",
+    "phone": "Telefon",
+    "meeting": "Treffen",
+    "video_call": "Videocall",
+    "letter": "Brief",
+    "portal": "Bewerbungsportal",
+    "other": "Sonstiges",
+}
+
+DIRECTION_LABELS = {
+    "outgoing": "Ausgehend",
+    "incoming": "Eingehend",
+}
+
+
 def format_datetime(value, with_time=True):
     """'2026-12-15 10:00:00' -> '15.12.2026 10:00'."""
     if not value:
@@ -56,6 +72,8 @@ def init_app(app):
     app.jinja_env.filters["status_label"] = lambda c: STATUS_LABELS.get(c, c)
     app.jinja_env.filters["type_label"] = lambda c: APPLICATION_TYPE_LABELS.get(c, c)
     app.jinja_env.filters["event_label"] = lambda c: EVENT_TYPE_LABELS.get(c, c)
+    app.jinja_env.filters["channel_label"] = lambda c: CHANNEL_LABELS.get(c, c)
+    app.jinja_env.filters["direction_label"] = lambda c: DIRECTION_LABELS.get(c, c)
     app.jinja_env.filters["datetime"] = format_datetime
     app.jinja_env.filters["date"] = lambda v: format_datetime(v, with_time=False)
 
@@ -63,4 +81,6 @@ def init_app(app):
     app.context_processor(lambda: {
         "STATUS_LABELS": STATUS_LABELS,
         "APPLICATION_TYPE_LABELS": APPLICATION_TYPE_LABELS,
+        "CHANNEL_LABELS": CHANNEL_LABELS,
+        "DIRECTION_LABELS": DIRECTION_LABELS,
     })

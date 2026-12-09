@@ -63,7 +63,7 @@
         {% for a in applications %}
           <tr>
             <td><a class="row-link" href="{{ url_for('applications.detail', application_id=a.application_id) }}">{{ a.position_title }}</a></td>
-            <td>{{ a.company_name }}</td>
+            <td><a class="link-plain" href="{{ url_for('companies.detail', company_id=a.company_id) }}">{{ a.company_name }}</a></td>
             <td class="muted">{{ a.application_type | type_label }}</td>
             <td><span class="badge badge-{{ a.status }}">{{ a.status | status_label }}</span></td>
             <td class="muted">{{ a.applied_date | date or "—" }}</td>

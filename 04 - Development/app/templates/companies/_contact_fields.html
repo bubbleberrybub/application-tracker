@@ -1,0 +1,29 @@
+{# Fields of a contact person. Used by the "add" form on the company page
+   and by the edit page, so both always have the same fields. #}
+{% set f = form or {} %}
+<div class="form-grid">
+  <label class="field">
+    <span>Vorname</span>
+    <input class="input" name="first_name" value="{{ f.first_name }}">
+  </label>
+  <label class="field">
+    <span>Nachname *</span>
+    <input class="input" name="last_name" value="{{ f.last_name }}" required>
+  </label>
+  <label class="field span-2">
+    <span>Position</span>
+    <input class="input" name="position" value="{{ f.position }}" placeholder="z. B. HR Recruiterin">
+  </label>
+  <label class="field">
+    <span>E-Mail</span>
+    <input class="input" type="email" name="email" value="{{ f.email }}">
+  </label>
+  <label class="field">
+    <span>Telefon</span>
+    <input class="input" type="tel" name="phone" value="{{ f.phone }}">
+  </label>
+  <label class="field span-2">
+    <span>Notizen</span>
+    <textarea class="input" name="notes" rows="2">{{ f.notes }}</textarea>
+  </label>
+</div>

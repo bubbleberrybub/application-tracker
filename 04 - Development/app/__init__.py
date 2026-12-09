@@ -43,4 +43,7 @@ def create_app(test_config=None):
     from . import applications
     app.register_blueprint(applications.bp)
 
+    from . import companies
+    app.register_blueprint(companies.bp)
+
     return app

@@ -135,7 +135,8 @@ def index():
 
     sql = """
         SELECT a.application_id, a.position_title, a.application_type,
-               a.status, a.applied_date, a.location, c.name AS company_name
+               a.status, a.applied_date, a.location, a.company_id,
+               c.name AS company_name
         FROM applications a
         JOIN companies c ON c.company_id = a.company_id
     """
@@ -197,6 +198,8 @@ def new():
     else:
         form = {key: "" for key in FIELDS}
         form.update(application_type="job", status="draft")
+        # From the company page: /applications/new?company=Bosch
+        form["company_name"] = request.args.get("company", "").strip()
 
     return render_template("applications/form.html", form=form,
                            companies=company_names(), application=None)

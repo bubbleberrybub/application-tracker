@@ -382,6 +382,117 @@ textarea.input { resize: vertical; }
   .detail-layout { grid-template-columns: 1fr; }
 }
 
+/* ---------- Companies ---------- */
+
+.link-plain:hover { color: var(--accent); }
+
+.panel-header { display: flex; justify-content: space-between; align-items: center; }
+.count {
+  margin-left: .35rem;
+  padding: .05rem .5rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: .8rem;
+  font-weight: 500;
+}
+
+.form-section {
+  margin: .5rem 0 -.25rem;
+  font-size: .8rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+.form-section:first-child { margin-top: 0; }
+
+/* Collapsible "add" forms */
+.add-form {
+  margin-bottom: 1rem;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+}
+.add-form summary {
+  padding: .6rem .9rem;
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 500;
+  list-style: none;
+}
+.add-form summary::-webkit-details-marker { display: none; }
+.add-form[open] { border-style: solid; }
+.add-form[open] summary { border-bottom: 1px solid var(--border); }
+.add-form > form { padding: 1rem .9rem; }
+#contacts .add-form { margin: 1rem 0 0; }
+#contacts .form-grid { grid-template-columns: 1fr; }
+#contacts .span-2 { grid-column: auto; }
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font: inherit;
+}
+.icon-btn:hover { background: var(--surface-2); color: var(--text); }
+
+/* Contact details */
+.info-list { margin: 0; }
+.info-list dt { color: var(--muted); font-size: .85rem; margin-top: .6rem; }
+.info-list dt:first-child { margin-top: 0; }
+.info-list dd { margin: .1rem 0 0; overflow-wrap: anywhere; }
+
+/* Contact persons */
+.people { list-style: none; margin: 0; padding: 0; }
+.people li {
+  display: flex;
+  flex-direction: column;
+  gap: .1rem;
+  padding: .75rem 0;
+  border-top: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.people li:first-child { border-top: 0; padding-top: 0; }
+.person-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.person-actions { display: flex; gap: .15rem; }
+.person-actions form { margin: 0; }
+.notes.small { font-size: .9rem; color: var(--muted); margin-top: .25rem; }
+
+/* Communication history */
+.comm-list { list-style: none; margin: 0; padding: 0; }
+.comm {
+  display: flex;
+  gap: .75rem;
+  align-items: flex-start;
+  padding: .85rem 0;
+  border-top: 1px solid var(--border);
+}
+.comm:first-child { border-top: 0; padding-top: 0; }
+.comm-arrow {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  font-weight: 700;
+}
+.comm-outgoing .comm-arrow { color: var(--st-submitted);
+  background: color-mix(in srgb, var(--st-submitted) 15%, transparent); }
+.comm-incoming .comm-arrow { color: var(--st-offer);
+  background: color-mix(in srgb, var(--st-offer) 15%, transparent); }
+.comm-body { flex: 1; min-width: 0; }
+.comm-head { display: flex; justify-content: space-between; gap: 1rem; }
+.comm-head time { color: var(--muted); font-size: .85rem; white-space: nowrap; }
+.meta { color: var(--muted); font-size: .85rem; }
+.comm .notes { margin-top: .35rem; font-size: .92rem; }
+.comm form { margin: 0; }
+
 /* ---------- Small screens: sidebar on top ---------- */
 
 @media (max-width: 760px) {
