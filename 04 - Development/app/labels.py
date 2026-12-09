@@ -75,6 +75,8 @@ def init_app(app):
     app.jinja_env.filters["channel_label"] = lambda c: CHANNEL_LABELS.get(c, c)
     app.jinja_env.filters["direction_label"] = lambda c: DIRECTION_LABELS.get(c, c)
     app.jinja_env.filters["datetime"] = format_datetime
+    # '2026-12-15 10:00:00' -> '10:00'
+    app.jinja_env.filters["time"] = lambda v: v[11:16] if v else ""
     app.jinja_env.filters["date"] = lambda v: format_datetime(v, with_time=False)
 
     # The label dictionaries, e.g. for <select> lists in forms.
@@ -82,5 +84,6 @@ def init_app(app):
         "STATUS_LABELS": STATUS_LABELS,
         "APPLICATION_TYPE_LABELS": APPLICATION_TYPE_LABELS,
         "CHANNEL_LABELS": CHANNEL_LABELS,
+        "EVENT_TYPE_LABELS": EVENT_TYPE_LABELS,
         "DIRECTION_LABELS": DIRECTION_LABELS,
     })

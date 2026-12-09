@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% set is_edit = event is not none %}
+{% set back_url = url_for('calendar.detail', event_id=event.event_id) if is_edit else url_for('calendar.index') %}
+{% block title %}{{ "Termin bearbeiten" if is_edit else "Neuer Termin" }}{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <div>
+    <a class="back" href="{{ back_url }}">← {{ "Zurück zum Termin" if is_edit else "Kalender" }}</a>
+    <h1>{{ "Termin bearbeiten" if is_edit else "Neuer Termin" }}</h1>
+  </div>
+</header>
+
+<form class="panel form" method="post">
+  <div class="form-grid">
+    <h2 class="form-section span-2">Termin</h2>
+    <label class="field span-2">
+      <span>Titel *</span>
+      <input class="input" name="title" value="{{ form.title }}" required placeholder="z. B. Vorstellungsgespräch Bosch">
+    </label>
+    <label class="field">
+      <span>Art</span>
+      <select class="input" name="event_type">
+        {% for code, label in EVENT_TYPE_LABELS.items() %}
+          <option value="{{ code }}" {% if form.event_type == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label class="field">
+      <span>Datum *</span>
+      <input class="input" type="date" name="date" value="{{ form.date }}" required>
+    </label>
+    <label class="check span-2">
+      <input type="checkbox" name="all_day" value="1" {% if form.all_day %}checked{% endif %}>
+      <span>Ganztägig (z. B. eine Bewerbungsfrist)</span>
+    </label>
+    <label class="field time-field">
+      <span>Beginn</span>
+      <input class="input" type="time" name="start_time" value="{{ form.start_time }}">
+    </label>
+    <label class="field time-field">
+      <span>Ende (optional)</span>
+      <input class="input" type="time" name="end_time" value="{{ form.end_time }}">
+    </label>
+    <label class="field span-2">
+      <span>Ort oder Link</span>
+      <input class="input" name="location" value="{{ form.location }}" placeholder="z. B. Gerlingen, Gebäude 3 oder Teams-Link">
+    </label>
+    <label class="field span-2">
+      <span>Beschreibung</span>
+      <textarea class="input" name="description" rows="3">{{ form.description }}</textarea>
+    </label>
+
+    <h2 class="form-section span-2">Verknüpfung (optional)</h2>
+    <label class="field span-2">
+      <span>Unternehmen</span>
+      <select class="input" name="company_id">
+        <option value="">—</option>
+        {% for c in companies %}
+          <option value="{{ c.company_id }}" {% if form.company_id == c.company_id %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label class="field">
+      <span>Bewerbung</span>
+      <select class="input" name="application_id" data-filter-by-company>
+        <option value="">—</option>
+        {% for a in applications %}
+          <option value="{{ a.application_id }}" data-company="{{ a.company_id }}"
+                  {% if form.application_id == a.application_id %}selected{% endif %}>{{ a.position_title }} ({{ a.company_name }})</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label class="field">
+      <span>Ansprechpartner</span>
+      <select class="input" name="contact_id" data-filter-by-company>
+        <option value="">—</option>
+        {% for p in contacts %}
+          <option value="{{ p.contact_id }}" data-company="{{ p.company_id }}"
+                  {% if form.contact_id == p.contact_id %}selected{% endif %}>{{ p.name }} ({{ p.company_name }})</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <h2 class="form-section span-2">Erinnerungen</h2>
+    <div class="checks span-2">
+      {% for minutes, label in reminder_presets.items() %}
+        <label class="check">
+          <input type="checkbox" name="reminders" value="{{ minutes }}" {% if minutes in form.reminders %}checked{% endif %}>
+          <span>{{ label }}</span>
+        </label>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">Speichern</button>
+    <a class="btn btn-ghost" href="{{ back_url }}">Abbrechen</a>
+  </div>
+</form>
+
+<script>
+  // Small helpers for this form. Everything also works without JavaScript:
+  // the server checks the same rules again.
+
+  // 1. Only show applications and contacts of the chosen company.
+  const companySelect = document.querySelector('[name="company_id"]');
+  function filterByCompany() {
+    for (const select of document.querySelectorAll('[data-filter-by-company]')) {
+      for (const option of select.options) {
+        if (!option.dataset.company) continue;          // the "—" option
+        const fits = !companySelect.value || option.dataset.company === companySelect.value;
+        option.hidden = !fits;
+        if (!fits && option.selected) select.value = "";
+      }
+    }
+  }
+  companySelect.addEventListener("change", filterByCompany);
+  filterByCompany();
+
+  // 2. "Ganztägig" hides the time fields.
+  const allDay = document.querySelector('[name="all_day"]');
+  function toggleTimes() {
+    for (const field of document.querySelectorAll(".time-field")) {
+      field.hidden = allDay.checked;
+    }
+  }
+  allDay.addEventListener("change", toggleTimes);
+  toggleTimes();
+</script>
+{% endblock %}

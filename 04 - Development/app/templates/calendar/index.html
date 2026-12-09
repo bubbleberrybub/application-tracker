@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Kalender{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <div>
+    <h1>Kalender</h1>
+    <p class="muted">Vorstellungsgespräche, Telefonate, Fristen</p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-primary" href="{{ url_for('calendar.new') }}">+ Neuer Termin</a>
+  </div>
+</header>
+
+<div class="cal-layout">
+  <section>
+    <div class="cal-toolbar">
+      <a class="btn" href="{{ prev_url }}" title="Vorheriger Monat">←</a>
+      <h2 class="cal-title">{{ month_title }}</h2>
+      <a class="btn" href="{{ next_url }}" title="Nächster Monat">→</a>
+      <a class="btn btn-ghost" href="{{ today_url }}">Heute</a>
+    </div>
+
+    <div class="cal-grid">
+      {% for name in weekdays %}<div class="cal-head">{{ name }}</div>{% endfor %}
+
+      {% for week in weeks %}
+        {% for day in week %}
+          {% set key = day.isoformat() %}
+          {% set day_events = events_by_day.get(key, []) %}
+          <div class="cal-day{% if day.month != first.month %} other-month{% endif %}{% if day == today %} today{% endif %}">
+            <div class="cal-day-head">
+              <span class="cal-num">{{ day.day }}</span>
+              <a class="cal-add" href="{{ url_for('calendar.new', date=key) }}" title="Termin am {{ day.strftime('%d.%m.') }} anlegen">+</a>
+            </div>
+            {% for e in day_events[:max_per_day] %}
+              <a class="ev ev-{{ e.event_type }}" href="{{ url_for('calendar.detail', event_id=e.event_id) }}"
+                 title="{{ e.title }}{% if e.company_name %} · {{ e.company_name }}{% endif %}">
+                {% if not e.all_day %}<span class="ev-time">{{ e.start_at | time }}</span>{% endif %}
+                {{ e.title }}
+              </a>
+            {% endfor %}
+            {% if day_events | length > max_per_day %}
+              <span class="ev-more">+{{ day_events | length - max_per_day }} weitere</span>
+            {% endif %}
+          </div>
+        {% endfor %}
+      {% endfor %}
+    </div>
+  </section>
+
+  <aside class="panel">
+    <h2>Anstehend</h2>
+    {% if upcoming %}
+      <ul class="list">
+        {% for e in upcoming %}
+          <li>
+            <div>
+              <a class="row-link" href="{{ url_for('calendar.detail', event_id=e.event_id) }}">{{ e.title }}</a>
+              <span class="muted">{{ e.event_type | event_label }}{% if e.company_name %} · {{ e.company_name }}{% endif %}</span>
+              <time>{{ e.start_at | date if e.all_day else e.start_at | datetime }}</time>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="empty">Keine anstehenden Termine.</p>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

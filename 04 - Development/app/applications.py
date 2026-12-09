@@ -229,7 +229,7 @@ def detail(application_id):
     ).fetchall()
     events = db.execute(
         """
-        SELECT title, event_type, start_at
+        SELECT event_id, title, event_type, start_at, all_day
         FROM events
         WHERE application_id = ?
         ORDER BY start_at

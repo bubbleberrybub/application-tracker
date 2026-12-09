@@ -40,10 +40,10 @@
         {% for e in upcoming_events %}
           <li>
             <div>
-              <strong>{{ e.title }}</strong>
+              <a class="row-link" href="{{ url_for('calendar.detail', event_id=e.event_id) }}">{{ e.title }}</a>
               <span class="muted">{{ e.event_type | event_label }}{% if e.company_name %} · {{ e.company_name }}{% endif %}</span>
             </div>
-            <time>{{ e.start_at | datetime }}</time>
+            <time>{{ e.start_at | date if e.all_day else e.start_at | datetime }}</time>
           </li>
         {% endfor %}
       </ul>

@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }}{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <div>
+    <a class="back" href="{{ back_url }}">← Kalender</a>
+    <h1>{{ event.title }}</h1>
+    <p class="muted">
+      <span class="badge ev-{{ event.event_type }}">{{ event.event_type | event_label }}</span>
+      {% if event.all_day %}
+        {{ event.start_at | date }} · ganztägig
+      {% else %}
+        {{ event.start_at | datetime }}{% if event.end_at %} – {{ event.end_at | time }}{% endif %}
+      {% endif %}
+    </p>
+  </div>
+  <div class="actions">
+    <a class="btn" href="{{ url_for('calendar.edit', event_id=event.event_id) }}">Bearbeiten</a>
+    <form method="post" action="{{ url_for('calendar.delete', event_id=event.event_id) }}"
+          onsubmit="return confirm('Termin wirklich löschen?');">
+      <button class="btn btn-danger" type="submit">Löschen</button>
+    </form>
+  </div>
+</header>
+
+<div class="detail-layout">
+  <div class="detail-main">
+    <section class="panel">
+      <h2>Details</h2>
+      <dl class="info-grid">
+        <dt>Datum</dt><dd>{{ event.start_at | date }}</dd>
+        <dt>Uhrzeit</dt>
+        <dd>{% if event.all_day %}ganztägig{% else %}{{ event.start_at | time }}{% if event.end_at %} – {{ event.end_at | time }}{% endif %}{% endif %}</dd>
+        <dt>Ort</dt>
+        <dd>
+          {% if event.location and event.location.startswith(("http://", "https://")) %}
+            <a class="link" href="{{ event.location }}" target="_blank" rel="noopener">Link öffnen ↗</a>
+          {% else %}{{ event.location or "—" }}{% endif %}
+        </dd>
+        <dt>Unternehmen</dt>
+        <dd>{% if event.company_id %}<a class="link" href="{{ url_for('companies.detail', company_id=event.company_id) }}">{{ event.company_name }}</a>{% else %}—{% endif %}</dd>
+        <dt>Bewerbung</dt>
+        <dd>{% if event.application_id %}<a class="link" href="{{ url_for('applications.detail', application_id=event.application_id) }}">{{ event.position_title }}</a>{% else %}—{% endif %}</dd>
+        <dt>Ansprechpartner</dt><dd>{{ event.contact_name or "—" }}</dd>
+      </dl>
+    </section>
+
+    {% if event.description %}
+      <section class="panel">
+        <h2>Beschreibung</h2>
+        <p class="notes">{{ event.description }}</p>
+      </section>
+    {% endif %}
+  </div>
+
+  <aside class="detail-side">
+    <section class="panel">
+      <h2>Erinnerungen</h2>
+      {% if reminders %}
+        <ul class="list">
+          {% for r in reminders %}
+            <li>
+              <span>{{ r.remind_at | datetime }}</span>
+              <span class="muted">{{ "erledigt" if r.is_sent else "geplant" }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="empty">Keine Erinnerungen.</p>
+      {% endif %}
+    </section>
+  </aside>
+</div>
+{% endblock %}

@@ -213,7 +213,7 @@ def detail(company_id):
     ).fetchall()
 
     events = db.execute(
-        "SELECT title, event_type, start_at FROM events WHERE company_id = ? ORDER BY start_at",
+        "SELECT event_id, title, event_type, start_at, all_day FROM events WHERE company_id = ? ORDER BY start_at",
         (company_id,),
     ).fetchall()
 

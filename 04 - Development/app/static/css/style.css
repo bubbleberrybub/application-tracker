@@ -493,6 +493,137 @@ textarea.input { resize: vertical; }
 .comm .notes { margin-top: .35rem; font-size: .92rem; }
 .comm form { margin: 0; }
 
+/* ---------- Calendar ---------- */
+
+/* Elements with the hidden attribute stay hidden even if a class sets display. */
+[hidden] { display: none !important; }
+
+/* Colour per event type: --c is used by .ev and by .badge */
+.ev-interview  { --c: var(--st-interview); }
+.ev-phone_call { --c: var(--st-submitted); }
+.ev-video_call { --c: #5ad1e6; }
+.ev-meeting    { --c: var(--st-offer); }
+.ev-assessment { --c: var(--st-in_review); }
+.ev-deadline   { --c: var(--st-rejected); }
+.ev-follow_up  { --c: var(--accent-2); }
+.ev-other      { --c: var(--muted); }
+
+.cal-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 1rem;
+  align-items: start;
+}
+
+.cal-toolbar { display: flex; align-items: center; gap: .5rem; margin-bottom: 1rem; }
+.cal-title { margin: 0 .5rem; min-width: 10ch; font-size: 1.25rem; }
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--border);          /* the 1px gaps become grid lines */
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.cal-head {
+  background: var(--surface);
+  padding: .5rem;
+  text-align: center;
+  color: var(--muted);
+  font-size: .8rem;
+  font-weight: 600;
+}
+
+.cal-day {
+  background: var(--surface);
+  min-height: 112px;
+  padding: .4rem;
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+  min-width: 0;
+}
+
+.cal-day.other-month { background: #12141b; }
+.cal-day.other-month .cal-num { opacity: .35; }
+
+.cal-day-head { display: flex; justify-content: space-between; align-items: center; }
+
+.cal-num {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-size: .85rem;
+}
+
+.cal-day.today .cal-num {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #fff;
+  font-weight: 700;
+}
+
+.cal-add {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  color: var(--muted);
+  opacity: 0;
+  transition: opacity .15s;
+}
+.cal-day:hover .cal-add, .cal-add:focus { opacity: 1; }
+.cal-add:hover { background: var(--surface-2); color: var(--text); }
+
+.ev {
+  /* --c comes from the .ev-<type> class; grey if there is none. */
+  display: block;
+  padding: .15rem .4rem;
+  border-radius: 6px;
+  border-left: 3px solid var(--c, var(--muted));
+  background: color-mix(in srgb, var(--c, var(--muted)) 16%, transparent);
+  font-size: .78rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ev:hover { background: color-mix(in srgb, var(--c, var(--muted)) 28%, transparent); }
+.ev-time { color: var(--c, var(--muted)); font-weight: 600; margin-right: .2rem; }
+.ev-more { font-size: .75rem; color: var(--muted); padding-left: .4rem; }
+
+.cal-layout .list li div time { color: var(--muted); font-size: .85rem; }
+
+/* Reminder banner */
+.reminders { display: flex; flex-direction: column; gap: .5rem; margin-bottom: 1.25rem; }
+.reminder {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .7rem 1rem;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--st-in_review) 50%, transparent);
+  background: color-mix(in srgb, var(--st-in_review) 10%, var(--surface));
+}
+.reminder .icon { color: var(--st-in_review); }
+.reminder-text { flex: 1; display: flex; flex-wrap: wrap; gap: .25rem .6rem; align-items: baseline; }
+.reminder form { margin: 0; }
+
+/* Checkboxes */
+.check { display: flex; align-items: center; gap: .5rem; cursor: pointer; }
+.check input { width: 18px; height: 18px; accent-color: var(--accent); }
+.checks { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
+
+/* The month grid needs the width: the "Anstehend" list moves below it
+   unless the screen is really wide. */
+@media (max-width: 1400px) {
+  .cal-layout { grid-template-columns: 1fr; }
+}
+
 /* ---------- Small screens: sidebar on top ---------- */
 
 @media (max-width: 760px) {
@@ -512,4 +643,8 @@ textarea.input { resize: vertical; }
   .form-grid { grid-template-columns: 1fr; }
   .span-2 { grid-column: auto; }
   .info-grid { grid-template-columns: 110px 1fr; }
+  .cal-day { min-height: 70px; padding: .25rem; }
+  .ev { font-size: .68rem; padding: .1rem .25rem; }
+  .ev-time { display: none; }
+  .cal-add { opacity: 1; }
 }

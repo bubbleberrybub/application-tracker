@@ -28,10 +28,11 @@ def dashboard():
 
     upcoming_events = db.execute(
         """
-        SELECT e.title, e.event_type, e.start_at, c.name AS company_name
+        SELECT e.event_id, e.title, e.event_type, e.start_at, e.all_day,
+               c.name AS company_name
         FROM events e
         LEFT JOIN companies c ON c.company_id = e.company_id
-        WHERE e.start_at >= datetime('now', 'localtime')
+        WHERE e.start_at >= datetime('now', 'localtime', 'start of day')
         ORDER BY e.start_at
         LIMIT 5
         """
@@ -60,7 +61,6 @@ def dashboard():
 # Pages that are not built yet. Each gets its own route so the sidebar
 # links already work; the content follows in the next steps.
 PLACEHOLDER_PAGES = {
-    "calendar": "Kalender",
     "settings": "Einstellungen",
 }
 

@@ -61,13 +61,16 @@
     </section>
 
     <section class="panel">
-      <h2>Termine</h2>
+      <div class="panel-header">
+        <h2>Termine</h2>
+        <a class="link" href="{{ url_for('calendar.new', application_id=a.application_id) }}">+ Termin</a>
+      </div>
       {% if events %}
         <ul class="list">
           {% for e in events %}
             <li>
-              <div><strong>{{ e.title }}</strong><span class="muted">{{ e.event_type | event_label }}</span></div>
-              <time>{{ e.start_at | datetime }}</time>
+              <div><a class="row-link" href="{{ url_for('calendar.detail', event_id=e.event_id) }}">{{ e.title }}</a><span class="muted">{{ e.event_type | event_label }}</span></div>
+              <time>{{ e.start_at | date if e.all_day else e.start_at | datetime }}</time>
             </li>
           {% endfor %}
         </ul>

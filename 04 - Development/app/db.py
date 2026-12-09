@@ -24,6 +24,14 @@ def get_db():
     return g.db
 
 
+def get_setting(key, default=None):
+    """Read one value from the settings table, e.g. get_setting('language')."""
+    row = get_db().execute(
+        "SELECT setting_value FROM settings WHERE setting_key = ?", (key,)
+    ).fetchone()
+    return row["setting_value"] if row else default
+
+
 def close_db(e=None):
     """Close the connection at the end of the request."""
     db = g.pop("db", None)
