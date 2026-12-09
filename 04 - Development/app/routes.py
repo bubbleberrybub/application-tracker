@@ -57,17 +57,3 @@ def dashboard():
         recent_activity=recent_activity,
     )
 
-
-# Pages that are not built yet. Each gets its own route so the sidebar
-# links already work; the content follows in the next steps.
-PLACEHOLDER_PAGES = {
-    "settings": "Einstellungen",
-}
-
-
-def _placeholder(title):
-    return lambda: render_template("placeholder.html", title=title)
-
-
-for _endpoint, _title in PLACEHOLDER_PAGES.items():
-    bp.add_url_rule(f"/{_endpoint}", _endpoint, _placeholder(_title))

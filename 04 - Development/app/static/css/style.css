@@ -1,4 +1,4 @@
-/* Application Tracker — dark theme */
+/* Application Tracker — dark theme (default) and light theme */
 
 :root {
   --bg: #0e1016;
@@ -10,6 +10,11 @@
   --accent: #8b7cff;
   --accent-2: #ff7ac6;
   --radius: 14px;
+  --sunken: #12141b;        /* days of other months in the calendar */
+  --placeholder: #5f657a;
+  --error-text: #ffb3b3;
+  /* Built-in browser parts (date picker, scrollbars) follow the theme. */
+  color-scheme: dark;
 
   --st-draft: #8b91a7;
   --st-submitted: #5aa9ff;
@@ -19,6 +24,33 @@
   --st-accepted: #2ecc71;
   --st-rejected: #ff6b6b;
   --st-withdrawn: #6b7085;
+}
+
+/* Light theme: <html data-theme="light"> (set on the settings page).
+   Only the variables change; every rule below uses them. Status colours
+   are a bit darker so they stay readable on white. */
+:root[data-theme="light"] {
+  --bg: #f3f4f8;
+  --surface: #ffffff;
+  --surface-2: #eef0f5;
+  --border: #dcdfe8;
+  --text: #1c1f2b;
+  --muted: #646a80;
+  --accent: #6a5ae0;
+  --accent-2: #e0559f;
+  --sunken: #f7f8fb;
+  --placeholder: #9a9fb2;
+  --error-text: #c0392b;
+  color-scheme: light;
+
+  --st-draft: #7d8399;
+  --st-submitted: #2f80d8;
+  --st-in_review: #c88a00;
+  --st-interview: #6a5ae0;
+  --st-offer: #1e9e75;
+  --st-accepted: #1f9d55;
+  --st-rejected: #d64545;
+  --st-withdrawn: #7d8399;
 }
 
 * { box-sizing: border-box; }
@@ -87,7 +119,8 @@ h2 { font-size: 1.05rem; margin-bottom: 1rem; }
 .nav-link:hover { background: var(--surface-2); color: var(--text); }
 
 .nav-link.active {
-  background: linear-gradient(90deg, rgba(139,124,255,.22), rgba(255,122,198,.08));
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 22%, transparent),
+                                      color-mix(in srgb, var(--accent-2) 8%, transparent));
   color: var(--text);
   box-shadow: inset 3px 0 0 var(--accent);
 }
@@ -230,7 +263,7 @@ h2 { font-size: 1.05rem; margin-bottom: 1rem; }
 
 .flash-success { border-color: color-mix(in srgb, var(--st-accepted) 50%, transparent); }
 .flash-error   { border-color: color-mix(in srgb, var(--st-rejected) 60%, transparent);
-                 color: #ffb3b3; }
+                 color: var(--error-text); }
 
 /* ---------- More buttons & links ---------- */
 
@@ -262,9 +295,8 @@ h2 { font-size: 1.05rem; margin-bottom: 1rem; }
 }
 
 .input:focus { outline: none; border-color: var(--accent); }
-.input::placeholder { color: #5f657a; }
+.input::placeholder { color: var(--placeholder); }
 select.input { cursor: pointer; }
-input[type="date"].input { color-scheme: dark; }
 textarea.input { resize: vertical; }
 
 .form { display: flex; flex-direction: column; gap: .75rem; }
@@ -297,7 +329,7 @@ textarea.input { resize: vertical; }
 .chip span { margin-left: .25rem; opacity: .7; }
 .chip:hover { color: var(--text); border-color: var(--accent); }
 .chip.active { color: var(--text); border-color: var(--accent);
-               background: rgba(139,124,255,.15); }
+               background: color-mix(in srgb, var(--accent) 15%, transparent); }
 
 .toolbar { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
 .toolbar .input { width: auto; }
@@ -547,7 +579,7 @@ textarea.input { resize: vertical; }
   min-width: 0;
 }
 
-.cal-day.other-month { background: #12141b; }
+.cal-day.other-month { background: var(--sunken); }
 .cal-day.other-month .cal-num { opacity: .35; }
 
 .cal-day-head { display: flex; justify-content: space-between; align-items: center; }
@@ -617,6 +649,40 @@ textarea.input { resize: vertical; }
 .check { display: flex; align-items: center; gap: .5rem; cursor: pointer; }
 .check input { width: 18px; height: 18px; accent-color: var(--accent); }
 .checks { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
+
+/* ---------- Settings ---------- */
+
+.settings-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.data-counts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .5rem 1rem;
+  margin: 0 0 1rem;
+}
+.data-counts div { display: flex; justify-content: space-between; gap: .5rem; }
+.data-counts dd { margin: 0; font-weight: 600; }
+
+.small { font-size: .85rem; margin: .75rem 0 .35rem; }
+
+.path {
+  display: block;
+  padding: .5rem .7rem;
+  border-radius: 8px;
+  background: var(--surface-2);
+  font-size: .8rem;
+  word-break: break-all;
+  margin-bottom: .5rem;
+}
+
+@media (max-width: 1000px) {
+  .settings-layout { grid-template-columns: 1fr; }
+}
 
 /* The month grid needs the width: the "Anstehend" list moves below it
    unless the screen is really wide. */

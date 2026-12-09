@@ -6,6 +6,10 @@ them into German text for the interface. Other languages come later.
 
 from datetime import datetime
 
+from flask import has_request_context
+
+from .db import get_settings
+
 STATUS_LABELS = {
     "draft": "Entwurf",
     "submitted": "Versendet",
@@ -56,15 +60,57 @@ DIRECTION_LABELS = {
 }
 
 
-def format_datetime(value, with_time=True):
-    """'2026-12-15 10:00:00' -> '15.12.2026 10:00'."""
-    if not value:
-        return ""
+# Choices for the settings page. Key = value stored in the settings table,
+# value = strftime pattern for Python.
+DATE_FORMATS = {
+    "DD.MM.YYYY": "%d.%m.%Y",
+    "YYYY-MM-DD": "%Y-%m-%d",
+    "MM/DD/YYYY": "%m/%d/%Y",
+}
+TIME_FORMATS = ("24h", "12h")
+
+
+def _user_formats():
+    """(date pattern, time format) from the settings, with safe defaults."""
+    if not has_request_context():
+        return "%d.%m.%Y", "24h"
+    settings = get_settings()
+    return (DATE_FORMATS.get(settings.get("date_format"), "%d.%m.%Y"),
+            settings.get("time_format", "24h"))
+
+
+def _clock(dt, time_format):
+    """10:00 or 10:00 AM. Built by hand: strftime's %p depends on the
+    computer's language and can come out empty on a German Windows."""
+    if time_format == "12h":
+        hour = dt.hour % 12 or 12
+        return f"{hour}:{dt.minute:02d} {'AM' if dt.hour < 12 else 'PM'}"
+    return dt.strftime("%H:%M")
+
+
+def _parse(value):
     try:
-        dt = datetime.fromisoformat(value)
+        return datetime.fromisoformat(value) if value else None
     except ValueError:
-        return value
-    return dt.strftime("%d.%m.%Y %H:%M" if with_time else "%d.%m.%Y")
+        return None
+
+
+def format_datetime(value, with_time=True):
+    """'2026-12-15 10:00:00' -> '15.12.2026 10:00' (depends on the settings)."""
+    dt = _parse(value)
+    if dt is None:
+        return value or ""
+    date_pattern, time_format = _user_formats()
+    text = dt.strftime(date_pattern)
+    return f"{text} {_clock(dt, time_format)}" if with_time else text
+
+
+def format_time(value):
+    """'2026-12-15 14:30:00' -> '14:30' or '2:30 PM'."""
+    dt = _parse(value)
+    if dt is None:
+        return ""
+    return _clock(dt, _user_formats()[1])
 
 
 def init_app(app):
@@ -75,8 +121,7 @@ def init_app(app):
     app.jinja_env.filters["channel_label"] = lambda c: CHANNEL_LABELS.get(c, c)
     app.jinja_env.filters["direction_label"] = lambda c: DIRECTION_LABELS.get(c, c)
     app.jinja_env.filters["datetime"] = format_datetime
-    # '2026-12-15 10:00:00' -> '10:00'
-    app.jinja_env.filters["time"] = lambda v: v[11:16] if v else ""
+    app.jinja_env.filters["time"] = format_time
     app.jinja_env.filters["date"] = lambda v: format_datetime(v, with_time=False)
 
     # The label dictionaries, e.g. for <select> lists in forms.

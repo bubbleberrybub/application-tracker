@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Einstellungen{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <h1>Einstellungen</h1>
+</header>
+
+<div class="settings-layout">
+  <form class="panel form" method="post">
+    <div class="form-grid">
+      <h2 class="form-section span-2">Darstellung</h2>
+
+      <label class="field">
+        <span>Sprache</span>
+        <select class="input" name="language">
+          {% for code, label in languages.items() %}
+            {% set available = code in available_languages %}
+            <option value="{{ code }}" {% if form.language == code %}selected{% endif %}
+                    {% if not available %}disabled{% endif %}>
+              {{ label }}{% if not available %} (folgt){% endif %}
+            </option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Farbschema</span>
+        <select class="input" name="theme">
+          {% for code, label in themes.items() %}
+            <option value="{{ code }}" {% if form.theme == code %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Datumsformat</span>
+        <select class="input" name="date_format">
+          {% for code, example in date_formats.items() %}
+            <option value="{{ code }}" {% if form.date_format == code %}selected{% endif %}>{{ example }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Zeitformat</span>
+        <select class="input" name="time_format">
+          {% for code, label in time_formats.items() %}
+            <option value="{{ code }}" {% if form.time_format == code %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <h2 class="form-section span-2">Erinnerungen</h2>
+
+      <label class="check span-2">
+        <input type="checkbox" name="notifications_enabled" value="1"
+               {% if form.notifications_enabled == '1' %}checked{% endif %}>
+        <span>Fällige Erinnerungen oben auf jeder Seite anzeigen</span>
+      </label>
+
+      <label class="field">
+        <span>Standard-Erinnerung für neue Termine</span>
+        <select class="input" name="default_reminder_minutes">
+          {% for minutes, label in reminder_defaults.items() %}
+            <option value="{{ minutes }}" {% if form.default_reminder_minutes == minutes | string %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <small class="muted">Wird im Formular „Neuer Termin“ vorausgewählt.</small>
+      </label>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">Speichern</button>
+    </div>
+  </form>
+
+  <section class="panel">
+    <h2>Daten</h2>
+    <dl class="data-counts">
+      {% for label, count in counts.items() %}
+        <div><dt class="muted">{{ label }}</dt><dd>{{ count }}</dd></div>
+      {% endfor %}
+    </dl>
+
+    <p class="muted small">Alle Daten liegen nur auf diesem Computer:</p>
+    <code class="path">{{ database_path }}</code>
+
+    <p class="muted small">
+      Das Backup ist eine Kopie der ganzen Datenbank in einer Datei.
+      Bewahre es z. B. in einem Cloud-Ordner auf.
+    </p>
+    <a class="btn" href="{{ url_for('settings.backup') }}">Backup herunterladen</a>
+  </section>
+</div>
+{% endblock %}

@@ -49,4 +49,7 @@ def create_app(test_config=None):
     from . import events
     app.register_blueprint(events.bp)
 
+    from . import settings
+    app.register_blueprint(settings.bp)
+
     return app

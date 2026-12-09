@@ -24,12 +24,37 @@ def get_db():
     return g.db
 
 
+def get_settings():
+    """All settings as a dict, e.g. {'language': 'de', 'theme': 'dark', ...}.
+
+    Read once per request and kept in `g`: every date on a page needs the
+    date format, and one query is enough for all of them.
+    """
+    if "settings" not in g:
+        rows = get_db().execute(
+            "SELECT setting_key, setting_value FROM settings").fetchall()
+        g.settings = {row["setting_key"]: row["setting_value"] for row in rows}
+    return g.settings
+
+
 def get_setting(key, default=None):
     """Read one value from the settings table, e.g. get_setting('language')."""
-    row = get_db().execute(
-        "SELECT setting_value FROM settings WHERE setting_key = ?", (key,)
-    ).fetchone()
-    return row["setting_value"] if row else default
+    return get_settings().get(key, default)
+
+
+def save_settings(values):
+    """Store several settings at once: {'theme': 'light', ...}."""
+    db = get_db()
+    # "Upsert": insert the row, or update it if the key already exists.
+    db.executemany(
+        """
+        INSERT INTO settings (setting_key, setting_value) VALUES (?, ?)
+        ON CONFLICT (setting_key) DO UPDATE SET setting_value = excluded.setting_value
+        """,
+        [(key, str(value)) for key, value in values.items()],
+    )
+    db.commit()
+    g.pop("settings", None)  # the cached copy is outdated now
 
 
 def close_db(e=None):
