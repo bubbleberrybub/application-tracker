@@ -18,6 +18,8 @@ def create_app(test_config=None):
         # Only for local development. Change it if the app is ever put online.
         SECRET_KEY="dev",
         DATABASE=os.path.join(app.instance_path, "application_tracker.sqlite"),
+        # Largest request Flask accepts (a restored backup is the only upload).
+        MAX_CONTENT_LENGTH=64 * 1024 * 1024,
     )
 
     if test_config is None:

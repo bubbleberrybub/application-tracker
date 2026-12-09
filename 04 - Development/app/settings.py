@@ -1,10 +1,13 @@
-"""Settings page (Einstellungen): display, reminders and a database backup."""
+"""Settings page (Einstellungen): display, reminders, backup and restore."""
 
 import io
-from datetime import date
+import os
+import sqlite3
+from datetime import date, datetime
 
-from flask import (Blueprint, current_app, flash, redirect, render_template,
+from flask import (Blueprint, current_app, flash, g, redirect, render_template,
                    request, send_file, url_for)
+from werkzeug.exceptions import RequestEntityTooLarge
 
 from .db import get_db, get_settings, save_settings
 from .events import REMINDER_PRESETS
@@ -117,6 +120,120 @@ def backup():
         as_attachment=True,
         download_name=f"application-tracker-backup-{date.today().isoformat()}.sqlite",
     )
+
+
+# Every SQLite file starts with these 16 bytes.
+SQLITE_HEADER = b"SQLite format 3\x00"
+
+# Upper limit for an uploaded backup. Your real database is far smaller.
+MAX_BACKUP_BYTES = 50 * 1024 * 1024
+
+
+def table_columns(connection):
+    """{'companies': {'company_id', 'name', ...}, ...} for every table."""
+    tables = [row[0] for row in connection.execute(
+        "SELECT name FROM sqlite_master WHERE type = 'table' "
+        "AND name NOT LIKE 'sqlite_%'")]
+    return {
+        table: {row[1] for row in connection.execute(
+            "SELECT * FROM pragma_table_info(?)", (table,))}
+        for table in tables
+    }
+
+
+def open_backup(data):
+    """Check an uploaded backup. Returns (connection, error).
+
+    The file is opened in memory only, so a broken or foreign file
+    never touches the real database.
+    """
+    if not data.startswith(SQLITE_HEADER):
+        return None, _("Das ist keine Backup-Datei (keine SQLite-Datenbank).")
+
+    backup_db = sqlite3.connect(":memory:")
+    try:
+        backup_db.deserialize(data)
+        if backup_db.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
+            raise sqlite3.DatabaseError
+        has_broken_links = backup_db.execute("PRAGMA foreign_key_check").fetchone()
+    except sqlite3.DatabaseError:
+        backup_db.close()
+        return None, _("Die Backup-Datei ist beschädigt.")
+
+    # Compare with an empty database built from schema.sql: every table and
+    # column the app needs must be there.
+    expected_db = sqlite3.connect(":memory:")
+    with current_app.open_resource("schema.sql") as f:
+        expected_db.executescript(f.read().decode("utf-8"))
+    expected = table_columns(expected_db)
+    expected_db.close()
+    found = table_columns(backup_db)
+    fits = all(columns <= found.get(table, set())
+               for table, columns in expected.items())
+
+    if not fits:
+        backup_db.close()
+        return None, _("Diese Datei ist kein Backup von Application Tracker.")
+    if has_broken_links:
+        backup_db.close()
+        return None, _("Die Backup-Datei enthält fehlerhafte Verknüpfungen.")
+    return backup_db, None
+
+
+def save_safety_copy():
+    """Store the current database in instance/backups/ before overwriting it.
+
+    Returns the file name, so the user can be told where it is.
+    """
+    folder = os.path.join(current_app.instance_path, "backups")
+    os.makedirs(folder, exist_ok=True)
+    name = f"before-restore-{datetime.now():%Y-%m-%d_%H-%M-%S}.sqlite"
+    with open(os.path.join(folder, name), "wb") as f:
+        f.write(get_db().serialize())
+    return name
+
+
+@bp.route("/restore", methods=("POST",))
+def restore():
+    """Replace the whole database with an uploaded backup file."""
+    try:
+        upload = request.files.get("backup_file")
+    except RequestEntityTooLarge:  # bigger than MAX_CONTENT_LENGTH
+        flash(_("Die Datei ist zu groß."), "error")
+        return redirect(url_for("settings.index"))
+
+    if not upload or not upload.filename:
+        flash(_("Bitte wähle eine Backup-Datei aus."), "error")
+        return redirect(url_for("settings.index"))
+
+    if not request.form.get("confirm"):
+        flash(_("Bitte bestätige, dass die aktuellen Daten ersetzt werden."), "error")
+        return redirect(url_for("settings.index"))
+
+    data = upload.read(MAX_BACKUP_BYTES + 1)
+    if len(data) > MAX_BACKUP_BYTES:
+        flash(_("Die Datei ist zu groß."), "error")
+        return redirect(url_for("settings.index"))
+
+    backup_db, error = open_backup(data)
+    if error:
+        flash(error, "error")
+        return redirect(url_for("settings.index"))
+
+    safety_name = save_safety_copy()
+
+    db = get_db()
+    db.commit()  # the copy below needs a connection without an open transaction
+    # SQLite's backup function copies the checked database page by page into
+    # the real file, in one step: either everything is replaced or nothing.
+    backup_db.backup(db)
+    backup_db.close()
+    g.pop("settings", None)  # language, theme etc. may have changed
+
+    message = _("Backup wiederhergestellt. Die vorherigen Daten wurden als „%(name)s“ im Ordner „backups“ gesichert.",
+                name=safety_name)
+    flash(message, "success")
+    return redirect(url_for("settings.index"))
 
 
 @bp.app_context_processor

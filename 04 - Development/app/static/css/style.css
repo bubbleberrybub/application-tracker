@@ -680,6 +680,16 @@ textarea.input { resize: vertical; }
   margin-bottom: .5rem;
 }
 
+.restore-title {
+  margin: 1.5rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  font-size: 1rem;
+}
+.restore-form { display: grid; gap: .6rem; justify-items: start; }
+.restore-form .input { width: 100%; }
+.restore-form .check { font-size: .85rem; }
+
 @media (max-width: 1000px) {
   .settings-layout { grid-template-columns: 1fr; }
 }

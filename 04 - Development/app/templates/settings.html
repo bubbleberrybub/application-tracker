@@ -90,6 +90,21 @@
       {{ _("Das Backup ist eine Kopie der ganzen Datenbank in einer Datei. Bewahre es z. B. in einem Cloud-Ordner auf.") }}
     </p>
     <a class="btn" href="{{ url_for('settings.backup') }}">{{ _("Backup herunterladen") }}</a>
+
+    <h3 class="restore-title">{{ _("Backup wiederherstellen") }}</h3>
+    <p class="muted small">
+      {{ _("Ersetzt alle aktuellen Daten durch den Inhalt der Backup-Datei. Die aktuellen Daten werden vorher automatisch im Ordner „backups“ gesichert.") }}
+    </p>
+    <form class="restore-form" method="post" action="{{ url_for('settings.restore') }}"
+          enctype="multipart/form-data"
+          onsubmit='return confirm({{ _("Alle aktuellen Daten werden durch das Backup ersetzt. Fortfahren?") | tojson }});'>
+      <input class="input" type="file" name="backup_file" accept=".sqlite,.db,.sqlite3" required>
+      <label class="check">
+        <input type="checkbox" name="confirm" value="1" required>
+        <span>{{ _("Ich verstehe, dass die aktuellen Daten ersetzt werden.") }}</span>
+      </label>
+      <button class="btn btn-danger" type="submit">{{ _("Wiederherstellen") }}</button>
+    </form>
   </section>
 </div>
 {% endblock %}
